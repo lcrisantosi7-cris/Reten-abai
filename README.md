@@ -44,3 +44,12 @@ Crea tu clave desde [Google AI Studio](https://aistudio.google.com/apikey). No l
 El endpoint importa el Mix directamente desde `src/data/herramientas.ts`, `src/data/motivos.ts` y `src/data/noAplica.ts`. Cuando actualices esos archivos, el copiloto utilizará la información nueva en el siguiente deployment.
 
 Las respuestas de IA son asistencia y no sustituyen los procedimientos oficiales, las validaciones del sistema ni el lineamiento vigente.
+
+
+## Diagnóstico de conexión
+
+El copiloto consulta `GET /api/copilot` al abrirse para verificar que `GEMINI_API_KEY` esté configurada y que el modelo seleccionado permita `generateContent`. En la cabecera del chat se muestra el estado de conexión y el botón **Probar IA** permite repetir la verificación. Esta comprobación no sustituye una conversación real: envía una pregunta de prueba para validar la generación.
+
+La implementación usa el modelo estable `gemini-3.8-flash`. Si se cambia `GEMINI_MODEL`, debe ser un identificador admitido por el proyecto de Google AI Studio. La petición usa la API key mediante el header `x-goog-api-key`, no como parámetro de URL.
+
+**Importante:** crear la API key en Google AI Studio no la agrega automáticamente a Vercel. Copia su valor en Vercel → Settings → Environment Variables, con el nombre exacto `GEMINI_API_KEY`, selecciona Preview y Production, guarda y vuelve a desplegar. Nunca publiques la clave en GitHub ni la compartas por chat.
