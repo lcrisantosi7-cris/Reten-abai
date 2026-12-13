@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Copy, Layers, Lightbulb, TriangleAlert } from 'lucide-react'
+import { Check, Copy, Layers, Lightbulb, Search, TriangleAlert } from 'lucide-react'
 import {
     CASOS_ADICIONAL,
     FILAS_ANTIGUA,
@@ -261,9 +261,25 @@ function Motivos() {
 
 export default function Herramientas() {
     const [vista, setVista] = useState<Vista>('antigua')
+    const [busqueda, setBusqueda] = useState('')
+    const termino = busqueda.trim().toLocaleLowerCase('es')
+    const indice = [
+        ...FILAS_ANTIGUA.map((f) => ({ categoria: 'Parrilla antigua', titulo: 'CF S/ ' + f.cf, detalle: [f.repo, f.o1, f.o2, f.o3].filter(Boolean).join(' · '), vista: 'antigua' as Vista })),
+        ...PARRILLA.map((p) => ({ categoria: 'Plan Máximo', titulo: 'CF S/ ' + p.cf, detalle: p.antes + ' GB anteriores → ' + p.ahora + ' en Plan Máximo', vista: 'maximo' as Vista })),
+        ...CASOS_ADICIONAL.map((c) => ({ categoria: 'Adicional / Porta', titulo: c.titulo, detalle: c.bloques.map((b) => b.titulo + ': ' + (b.texto || 'Por confirmar')).join(' · '), vista: 'adicional' as Vista })),
+        ...MOTIVOS_REGLAS.map((m) => ({ categoria: 'Por motivo', titulo: m.motivo, detalle: m.accion, vista: 'motivos' as Vista })),
+        ...[...REGLAS_ANTIGUA, ...REGLAS_MAXIMO, ...REGLAS_ADICIONAL].map((r) => ({ categoria: 'Lineamiento', titulo: r, detalle: r, vista: 'motivos' as Vista })),
+    ]
+    const resultados = termino ? indice.filter((r) => (r.categoria + ' ' + r.titulo + ' ' + r.detalle).toLocaleLowerCase('es').includes(termino)).slice(0, 12) : []
 
     return (
         <div className="animate-fade-up space-y-5">
+            <header className="flex flex-col gap-1"><h1 className="text-2xl font-semibold tracking-tight text-slate-950">Mix de herramientas</h1><p className="text-sm text-slate-500">Busca una tarifa, oferta, beneficio o motivo sin recorrer cada sección.</p></header>
+            <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+                <label htmlFor="buscar-mix" className="mb-2 block text-xs font-semibold text-slate-600">Buscar en todo el Mix</label>
+                <div className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10"><Search className="size-4 shrink-0 text-slate-400"/><input id="buscar-mix" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Ej. CF 39.90, REPO, permanencia, avería, S/5..." className="min-w-0 flex-1 border-0 bg-transparent py-2.5 text-sm outline-none placeholder:text-slate-400"/>{busqueda && <button type="button" onClick={() => setBusqueda('')} className="text-xs text-slate-500 hover:text-slate-900">Limpiar</button>}</div>
+                {termino && <div className="mt-3 space-y-2">{resultados.length ? resultados.map((r, i) => <div key={r.categoria + '-' + i} className="flex flex-col gap-2 rounded-lg bg-slate-50 p-3 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0"><span className="text-[10px] font-semibold uppercase tracking-wide text-blue-700">{r.categoria}</span><p className="mt-0.5 text-sm font-semibold text-slate-900">{r.titulo}</p><p className="mt-1 text-xs leading-5 text-slate-600">{r.detalle}</p></div><div className="flex shrink-0 gap-2"><button type="button" onClick={() => setVista(r.vista)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-300">Abrir sección</button><CopiarBtn texto={r.titulo + '\n' + r.detalle}/></div></div>) : <p className="rounded-lg bg-slate-50 px-3 py-4 text-center text-xs text-slate-500">No hay coincidencias en el Mix cargado. Prueba con otra palabra o tarifa.</p>}</div>}
+            </div>
             <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
                 <div className="inline-flex rounded-xl bg-slate-200/70 p-1" role="tablist">
                     {VISTAS.map((v) => {
