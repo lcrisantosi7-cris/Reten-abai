@@ -17,7 +17,6 @@ import {
 import type { Bloque, Speech } from '../data/herramientas'
 import { copiarAlPortapapeles } from '../lib/clipboard'
 import { Panel, SelectField } from './ui'
-import AsistenteRetenciones from './AsistenteRetenciones'
 
 type Vista = 'antigua' | 'maximo' | 'adicional' | 'motivos'
 
@@ -314,7 +313,6 @@ export default function Herramientas() {
             {vista === 'maximo' && <Maximo />}
             {vista === 'adicional' && <Adicional />}
             {vista === 'motivos' && <Motivos />}
-            <div className="pt-2"><AsistenteRetenciones key={vista} contexto={vista} /></div>
         </div>
     )
 }
