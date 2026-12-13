@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Bot, Check, Copy, MessageCircle, RotateCcw, Send, Sparkles, User } from 'lucide-react'
-import { MOTIVOS_REGLAS, REGLAS_ADICIONAL, REGLAS_ANTIGUA, REGLAS_MAXIMO } from '../data/herramientas'
 import { copiarAlPortapapeles } from '../lib/clipboard'
 
 type Contexto = 'inicio' | 'antigua' | 'maximo' | 'adicional' | 'motivos'
