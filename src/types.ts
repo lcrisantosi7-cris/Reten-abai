@@ -1,4 +1,4 @@
-export type Seccion = 'inicio' | 'tipificaciones' | 'herramientas'
+export type Seccion = 'inicio' | 'tipificaciones' | 'herramientas' | 'copiloto'
 export type Modalidad = 'general' | 'noAplica'
 
 export const OPCIONES_TRANSFERIDO = ['Sí', 'No'] as const
