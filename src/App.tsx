@@ -9,6 +9,7 @@ import { useHistorial } from './hooks/useHistorial'
 import { AJUSTES_INICIALES, DATOS_GENERAL_INICIAL, DATOS_NO_APLICA_INICIAL } from './types'
 import type { DatosGeneral, DatosNoAplica, Seccion } from './types'
 import Herramientas from './components/Herramientas'
+import AsistenteRetenciones from './components/AsistenteRetenciones'
 
 type Panel = 'ajustes' | 'historial' | null
 
@@ -30,7 +31,7 @@ export default function App() {
         totalHistorial={historial.entradas.length}
       />
       <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
-        {seccion === 'inicio' && <Inicio onComenzar={() => setSeccion('tipificaciones')} onHerramientas={() => setSeccion('herramientas')} totalHistorial={historial.entradas.length} />}
+        {seccion === 'inicio' && <Inicio onComenzar={() => setSeccion('tipificaciones')} onHerramientas={() => setSeccion('herramientas')} onCopiloto={() => setSeccion('copiloto')} totalHistorial={historial.entradas.length} />}
         {seccion === 'tipificaciones' && (
           <Tipificaciones
             general={general}
@@ -41,6 +42,7 @@ export default function App() {
           />
         )}
         {seccion === 'herramientas' && <Herramientas />}
+        {seccion === 'copiloto' && <AsistenteRetenciones />}
       </main>
 
       {panel === 'ajustes' && (
