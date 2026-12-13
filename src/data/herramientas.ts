@@ -72,21 +72,16 @@ export const SPEECH_REPO: Record<'A' | 'B' | 'C', Speech[]> = {
 }
 
 export const SPEECH_OFERTA_1: Speech = {
-    etiqueta: 'Speech oferta 1 (si no acepta la REPO)',
-    texto:
-        'El día de hoy quiero compensarte y ayudarte para que pagues menos, te otorgo un XX% de dscto por 6 meses, así reduces tu gasto mensual. ¿Qué te parece?',
+    etiqueta: 'Speech de descuento (usar el porcentaje exacto de la fila)',
+    texto: 'El porcentaje y la condición de esta oferta dependen del cargo fijo seleccionado. Utiliza el speech generado desde la fila del Mix; no uses un porcentaje genérico.',
+    incompleto: true,
 }
 
 export const SPEECHS_CAPL: Speech[] = [
     {
-        etiqueta: 'Con GB',
-        texto:
-            'Comprendo su situación y como ayuda extra te puedo a bajar tu tarifa a un plan de S/XX para que no pierdas tu número, y regalarte [XX] GB adicionales por 6 meses para que sigas disfrutando con los beneficios de tu plan con más GB y pagando menos ¿Té activamos el nuevo plan?',
-    },
-    {
-        etiqueta: 'Sin GB',
-        texto:
-            'Comprendo su situación y como ayuda extra te puedo a bajar tu tarifa a un plan de S/XX para que no pierdas tu número y sigas disfrutando con los beneficios de tu plan con más GB y pagando menos. ¿Te activamos el nuevo plan?',
+        etiqueta: 'Speech CAPL dinámico',
+        texto: 'El speech CAPL debe construirse con la tarifa y los beneficios exactos de la fila seleccionada. No uses una plantilla genérica con precio o gigas pendientes.',
+        incompleto: true,
     },
 ]
 
@@ -136,8 +131,8 @@ export const FILAS_ANTIGUA: FilaAntigua[] = [
 
 /* ---------- Plan adicional / Porta ---------- */
 const SPEECH_ADIC_O1: Speech = {
-    etiqueta: 'Speech oferta 1 (porcentaje por validar)',
-    texto: 'El Mix indica REPO + 20% x 6 meses y, si no acepta REPO, descuento de S/5 x 6 meses. Confirma qué alternativa corresponde antes de comunicarla.',
+    etiqueta: 'Speech oferta 1',
+    texto: 'Si aceptas mantener tu plan mediante REPO, puedo aplicar un descuento del 20% durante 6 meses. Si prefieres no realizar la REPO, puedo ofrecerte únicamente S/5 de descuento durante 6 meses. ¿Cuál alternativa prefieres?',
 }
 const speechCapl = (precio: string, beneficio: string): Speech => ({
     etiqueta: 'Speech CAPL · S/' + precio,
