@@ -51,20 +51,25 @@ function CopiarBtn({ texto }: { texto: string }) {
     )
 }
 
+function tienePendientes(texto: string) {
+    return /\[XX\]|\bXX%|\bxx%|S\/\s*XX|\[Nombre del cliente\]|manteniendo el mismo\s*$/i.test(texto)
+}
+
 function SpeechItem({ s }: { s: Speech }) {
+    const incompleto = Boolean(s.incompleto || tienePendientes(s.texto))
     return (
         <div className="rounded-lg bg-slate-50 p-3">
             <div className="mb-1 flex items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     {s.etiqueta}
                 </span>
-                <CopiarBtn texto={s.texto} />
+                {!incompleto && <CopiarBtn texto={s.texto} />}
             </div>
             <p className="text-sm leading-relaxed text-slate-700">{s.texto}</p>
-            {s.incompleto && (
+            {incompleto && (
                 <p className="mt-2 flex items-center gap-1.5 text-xs text-amber-600">
                     <TriangleAlert className="size-3.5 shrink-0" />
-                    El PDF corta este texto; revísalo antes de usarlo.
+                    Plantilla incompleta: no la uses como speech final ni completes los campos por intuición. Solicita el Mix vigente.
                 </p>
             )}
         </div>
@@ -72,6 +77,7 @@ function SpeechItem({ s }: { s: Speech }) {
 }
 
 function BloqueCard({ b }: { b: Bloque }) {
+    const incompleto = Boolean(b.texto && tienePendientes(b.texto))
     return (
         <section className="animate-fade-up rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             <div className="flex items-start justify-between gap-3">
@@ -88,8 +94,9 @@ function BloqueCard({ b }: { b: Bloque }) {
                         </p>
                     )}
                 </div>
-                {b.texto && <CopiarBtn texto={b.texto} />}
+                {b.texto && !incompleto && <CopiarBtn texto={b.texto} />}
             </div>
+            {incompleto && <p className="mt-2 flex items-center gap-1.5 text-xs text-amber-600"><TriangleAlert className="size-3.5 shrink-0" />Dato pendiente del PDF. No copiar ni ofrecer hasta validar el valor oficial.</p>}
             {b.texto && b.speeches && b.speeches.length > 0 && (
                 <div className="mt-3 space-y-2">
                     {b.speeches.map((s) => (
