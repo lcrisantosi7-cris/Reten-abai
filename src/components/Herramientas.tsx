@@ -307,7 +307,7 @@ export default function Herramientas() {
             {vista === 'maximo' && <Maximo />}
             {vista === 'adicional' && <Adicional />}
             {vista === 'motivos' && <Motivos />}
-            <div className="pt-2"><AsistenteRetenciones contexto={vista} /></div>
+            <div className="pt-2"><AsistenteRetenciones key={vista} contexto={vista} /></div>
         </div>
     )
 }
