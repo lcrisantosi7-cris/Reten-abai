@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AlertCircle, Bot, Check, Copy, GraduationCap, LoaderCircle, MessageSquareText, RotateCcw, Send, Sparkles, User, WandSparkles } from 'lucide-react'
 import { copiarAlPortapapeles } from '../lib/clipboard'
 
@@ -44,7 +44,7 @@ export default function AsistenteRetenciones() {
     try { localStorage.setItem(CLAVE, JSON.stringify(mensajes.slice(-40))) } catch { /* almacenamiento opcional */ }
   }, [mensajes])
 
-  async function probarConexion() {
+  const probarConexion = useCallback(async () => {
     setEstadoApi('comprobando')
     setEstadoDetalle('Comprobando conexión con Gemini…')
     try {
@@ -57,9 +57,9 @@ export default function AsistenteRetenciones() {
       setEstadoApi('error')
       setEstadoDetalle(err instanceof Error ? err.message : 'No se pudo conectar con el copiloto.')
     }
-  }
+  }, [])
 
-  useEffect(() => { void probarConexion() }, [])
+  useEffect(() => { void probarConexion() }, [probarConexion])
   useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' }) }, [mensajes, cargando])
 
   async function consultar(conversacion: Mensaje[]) {
