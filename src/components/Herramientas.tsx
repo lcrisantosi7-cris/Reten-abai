@@ -9,9 +9,7 @@ import {
     REGLAS_ADICIONAL,
     REGLAS_ANTIGUA,
     REGLAS_MAXIMO,
-    SPEECH_OFERTA_1,
     SPEECH_REPO,
-    SPEECHS_CAPL,
     ULTIMA_OPCION,
 } from '../data/herramientas'
 import type { Bloque, Speech } from '../data/herramientas'
@@ -52,6 +50,41 @@ function CopiarBtn({ texto }: { texto: string }) {
 
 function tienePendientes(texto: string) {
     return /\[XX\]|\bXX%|\bxx%|S\/\s*XX|\[Nombre del cliente\]|manteniendo el mismo\s*$/i.test(texto)
+}
+
+function speechDesdeOferta(texto: string): Speech {
+    const precio = texto.match(/CAPL\\s+(\\d+(?:\\.\\d+)?)\\s*\\((.+)\\)/i)
+    if (precio) {
+        const beneficio = precio[2]
+            .replace(/\\s+del Plan Max\\.?/i, ' del Plan Máximo')
+            .replace(/(\\d+)GBx6m/gi, '$1 GB adicionales por 6 meses')
+            .replace(/(\\d+)GB/gi, '$1 GB')
+        return {
+            etiqueta: 'Speech CAPL · S/' + Number(precio[1]).toFixed(2),
+            texto: 'Comprendo tu situación. Como alternativa, puedo ofrecerte un cambio a un plan de S/' + Number(precio[1]).toFixed(2) + ' con ' + beneficio + '. Así mantienes tu número y accedes a los beneficios de ese plan. ¿Te gustaría que revisemos la activación?',
+        }
+    }
+    if (/si no acepta REPO solo/i.test(texto)) {
+        const descuento = texto.match(/Dscto\\s*S\\/(\\d+(?:\\.\\d+)?)/i)
+        const porcentaje = texto.match(/(\\d{1,2})\\s*%/)
+        return {
+            etiqueta: 'Speech · condición de oferta',
+            texto: 'Si acepta la REPO, el Mix indica REPO + ' + (porcentaje ? porcentaje[1] + '% de descuento por 6 meses' : 'beneficio indicado en la parrilla') + '. Si no acepta la REPO, la alternativa es únicamente un descuento de S/' + (descuento?.[1] || 'por confirmar') + ' por 6 meses. No combines ambos escenarios.',
+        }
+    }
+    const porcentaje = texto.match(/(\\d{1,2})\\s*%/)
+    const bono = texto.match(/Bono\\s*(\\d+)\\s*GBx6m/i)
+    if (porcentaje && bono) {
+        return { etiqueta: 'Speech · alternativas del Mix', texto: 'Para ayudarte a pagar menos, puedo ofrecerte una de estas alternativas: un descuento del ' + porcentaje[1] + '% por 6 meses o un bono manual de ' + bono[1] + ' GB por 6 meses. ¿Cuál te resultaría más conveniente?' }
+    }
+    if (porcentaje) {
+        return { etiqueta: 'Speech · descuento', texto: 'Quiero ayudarte a seguir disfrutando tu servicio. Según la alternativa disponible, puedo ofrecerte un descuento del ' + porcentaje[1] + '% por 6 meses. ¿Te gustaría mantener tu plan con este beneficio?' }
+    }
+    const bonoSolo = texto.match(/Bono\\s*(\\d+)\\s*GBx6m/i)
+    if (bonoSolo) {
+        return { etiqueta: 'Speech · bono manual', texto: 'Quiero darte una razón para seguir disfrutando tu plan: puedo gestionar un bono manual de ' + bonoSolo[1] + ' GB adicionales por 6 meses. ¿Te parece si revisamos esta alternativa?' }
+    }
+    return { etiqueta: 'Speech por validar', texto: 'El Mix contiene esta alternativa, pero no hay un speech completo asociado. Confirma el texto y las condiciones con el lineamiento vigente antes de comunicarla.', incompleto: true }
 }
 
 function SpeechItem({ s }: { s: Speech }) {
@@ -141,9 +174,9 @@ function Antigua() {
     const bloques: Bloque[] = fila
         ? [
             { titulo: 'REPO', texto: fila.repo, speeches: SPEECH_REPO[fila.grupo] },
-            { titulo: 'Oferta 1', texto: fila.o1, speeches: [SPEECH_OFERTA_1] },
+            { titulo: 'Oferta 1', texto: fila.o1, speeches: fila.o1 ? [speechDesdeOferta(fila.o1)] : [] },
             { titulo: 'Oferta 2', texto: fila.o2, speeches: SPEECHS_CAPL },
-            { titulo: 'Oferta 3', texto: fila.o3, speeches: SPEECHS_CAPL },
+            { titulo: 'Oferta 3', texto: fila.o3, speeches: fila.o3 ? [speechDesdeOferta(fila.o3)] : [] },
         ]
         : []
 
