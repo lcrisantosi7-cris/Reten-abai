@@ -25,7 +25,8 @@ function responder(pregunta: string, contexto: Contexto): string {
   if (q.includes('incremento') || q.includes('precio') || q.includes('ip')) return 'Ante incremento de precio (IP), discúlpate y ofrece migrar al plan inicial antes del incremento o a uno similar. Si no desea, puedes ofrecer el Mix por cargo de origen. Si menciona IP explícitamente, el flujo indica speech disuasivo; luego descuento de S/2 o S/3 y recién después el Mix.'
   if (q.includes('mudanza') || q.includes('viaje')) return 'Para mudanza o viaje, el Mix indica brindar suspensión temporal como última opción.'
   if (q.includes('hostigamiento') || q.includes('llamadas')) return 'Si solicita baja o migración por hostigamiento telefónico u otro motivo, el Mix indica gestionar el cambio de número.'
-  if (q.includes('no acepta') && contexto === 'adicional' && q.includes('repo')) return 'En adicional/Porta, la oferta del cuadro es REPO + 20% de descuento por 6 meses. Si no acepta la REPO, corresponde ofrecer únicamente el descuento de S/5 por 6 meses. No combines herramientas y comunica la penalidad según lineamientos si tiene permanencia.'\n  if (q.includes('no acepta') && (q.includes('repo') || contexto === 'antigua')) return 'Si es parrilla antigua y el cargo fijo coincide con un CF de Plan Máximo, corresponde ofrecer REPO y luego seguir con las ofertas disponibles para ese rango si no acepta. Si el CF no coincide, no corresponde REPO: utiliza bonos o descuentos manuales del rango. No combines ofertas.'
+  if (q.includes('no acepta') && contexto === 'adicional' && q.includes('repo')) return 'En adicional/Porta, la oferta del cuadro es REPO + 20% de descuento por 6 meses. Si no acepta la REPO, corresponde ofrecer únicamente el descuento de S/5 por 6 meses. No combines herramientas y comunica la penalidad según lineamientos si tiene permanencia.'
+  if (q.includes('no acepta') && (q.includes('repo') || contexto === 'antigua')) return 'Si es parrilla antigua y el cargo fijo coincide con un CF de Plan Máximo, corresponde ofrecer REPO y luego seguir con las ofertas disponibles para ese rango si no acepta. Si el CF no coincide, no corresponde REPO: utiliza bonos o descuentos manuales del rango. No combines ofertas.'
   if (q.includes('repo') && (q.includes('cuando') || q.includes('aplica') || q.includes('corresponde'))) return 'REPO aplica para clientes con parrilla antigua únicamente cuando el cargo fijo actual coincide con un cargo fijo de la nueva parrilla Plan Máximo. Si no coincide, no aplica REPO ni bonos automáticos asociados a ella.'
   if (q.includes('plan maximo') || q.includes('plan máximo')) return 'Si el cliente ya tiene la parrilla nueva Plan Máximo, no corresponde REPO: se ofrecen únicamente las ofertas 1, 2 y 3. Los bonos de S/25.90 a S/39.90 indicados en la parrilla son beneficios automáticos incluidos en el plan.'
   if (q.includes('adicional') || q.includes('porta') || q.includes('s/5') || q.includes('5 soles')) return 'Para planes adicionales y Porta con permanencia, ofrece primero S/5 de descuento durante 6 meses. Si no acepta, utiliza las herramientas específicas de su fila (por ejemplo, los casos de CF 39.90, 42.90, 49.90 o 52.90) y comunica la penalidad según lineamientos.'
@@ -36,7 +37,9 @@ function responder(pregunta: string, contexto: Contexto): string {
 }
 
 export default function AsistenteRetenciones({ contexto = 'inicio' }: { contexto?: Contexto }) {
-  const [mensajes, setMensajes] = useState<Mensaje[]>(() => {\n    try { return JSON.parse(localStorage.getItem(`${CLAVE}:${contexto}`) || '[]') as Mensaje[] } catch { return [] }\n  })
+  const [mensajes, setMensajes] = useState<Mensaje[]>(() => {
+    try { return JSON.parse(localStorage.getItem(`${CLAVE}:${contexto}`) || '[]') as Mensaje[] } catch { return [] }
+  })
   const [entrada, setEntrada] = useState('')
   const [copiado, setCopiado] = useState<string | null>(null)
   const [cargando, setCargando] = useState(false)
