@@ -14,7 +14,10 @@ interface Props {
 }
 
 export default function HistorialPanel({ entradas, onEliminar, onVaciar, onCerrar }: Props) {
-    const grupos = useMemo(() => agruparPorDia(entradas), [entradas])
+    const [busqueda, setBusqueda] = useState('')
+    const [filtro, setFiltro] = useState<'todos' | 'general' | 'noAplica'>('todos')
+    const filtradas = useMemo(() => entradas.filter((e) => (filtro === 'todos' || e.modalidad === filtro) && (e.resumen + ' ' + e.texto).toLowerCase().includes(busqueda.toLowerCase())), [entradas, filtro, busqueda])
+    const grupos = useMemo(() => agruparPorDia(filtradas), [filtradas])
     const [abierto, setAbierto] = useState<string | null>(null)
     const [copiado, setCopiado] = useState<string | null>(null)
     const [confirmando, setConfirmando] = useState(false)
@@ -43,7 +46,7 @@ export default function HistorialPanel({ entradas, onEliminar, onVaciar, onCerra
                             Historial
                         </h3>
                         <p className="mt-0.5 text-xs text-slate-500">
-                            Últimos {DIAS_HISTORIAL} días · se guarda al copiar una plantilla
+                            Últimos {DIAS_HISTORIAL} días · {filtradas.length} resultados
                         </p>
                     </div>
                     <button
@@ -56,10 +59,11 @@ export default function HistorialPanel({ entradas, onEliminar, onVaciar, onCerra
                     </button>
                 </div>
 
+                <div className="space-y-3 border-b border-slate-100 px-5 py-4"><input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar nombre, ANI o contenido…" className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500" /><div className="flex gap-1 rounded-lg bg-slate-100 p-1">{(['todos', 'general', 'noAplica'] as const).map((v) => <button key={v} type="button" onClick={() => setFiltro(v)} className={`rounded-md px-3 py-1.5 text-xs font-medium ${filtro === v ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>{v === 'todos' ? 'Todos' : v === 'general' ? 'General' : 'No aplica'}</button>)}</div></div>
                 <div className="flex-1 overflow-y-auto px-5 py-4">
                     {grupos.length === 0 ? (
                         <p className="mt-16 text-center text-sm text-slate-400">
-                            Aún no hay plantillas copiadas.
+                            {entradas.length ? 'No hay resultados para tu búsqueda.' : 'Aún no hay plantillas copiadas.'}
                         </p>
                     ) : (
                         <div className="space-y-6">
