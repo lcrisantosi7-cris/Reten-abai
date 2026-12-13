@@ -72,21 +72,16 @@ export const SPEECH_REPO: Record<'A' | 'B' | 'C', Speech[]> = {
 }
 
 export const SPEECH_OFERTA_1: Speech = {
-    etiqueta: 'Speech oferta 1 (si no acepta la REPO)',
-    texto:
-        'El día de hoy quiero compensarte y ayudarte para que pagues menos, te otorgo un XX% de dscto por 6 meses, así reduces tu gasto mensual. ¿Qué te parece?',
+    etiqueta: 'Speech de descuento (usar el porcentaje exacto de la fila)',
+    texto: 'El porcentaje y la condición de esta oferta dependen del cargo fijo seleccionado. Utiliza el speech generado desde la fila del Mix; no uses un porcentaje genérico.',
+    incompleto: true,
 }
 
 export const SPEECHS_CAPL: Speech[] = [
     {
-        etiqueta: 'Con GB',
-        texto:
-            'Comprendo su situación y como ayuda extra te puedo a bajar tu tarifa a un plan de S/XX para que no pierdas tu número, y regalarte [XX] GB adicionales por 6 meses para que sigas disfrutando con los beneficios de tu plan con más GB y pagando menos ¿Té activamos el nuevo plan?',
-    },
-    {
-        etiqueta: 'Sin GB',
-        texto:
-            'Comprendo su situación y como ayuda extra te puedo a bajar tu tarifa a un plan de S/XX para que no pierdas tu número y sigas disfrutando con los beneficios de tu plan con más GB y pagando menos. ¿Te activamos el nuevo plan?',
+        etiqueta: 'Speech CAPL dinámico',
+        texto: 'El speech CAPL debe construirse con la tarifa y los beneficios exactos de la fila seleccionada. No uses una plantilla genérica con precio o gigas pendientes.',
+        incompleto: true,
     },
 ]
 
@@ -136,15 +131,13 @@ export const FILAS_ANTIGUA: FilaAntigua[] = [
 
 /* ---------- Plan adicional / Porta ---------- */
 const SPEECH_ADIC_O1: Speech = {
-    etiqueta: 'Speech oferta 1 (si no acepta la REPO)',
-    texto:
-        'El dia de hoy quiero compensarte y ayudarte para que pagues menos, te otorgo un xx% de descuento por 6 meses, asi reduces tu gasto mensual. ¿Que te parece?',
+    etiqueta: 'Speech oferta 1',
+    texto: 'Si aceptas mantener tu plan mediante REPO, puedo aplicar un descuento del 20% durante 6 meses. Si prefieres no realizar la REPO, puedo ofrecerte únicamente S/5 de descuento durante 6 meses. ¿Cuál alternativa prefieres?',
 }
-const SPEECH_ADIC_O2: Speech = {
-    etiqueta: 'Speech oferta 2 (si no desea descuento y quiere bajar su plan)',
-    texto:
-        'Comprendo su situación y como ayuda extra te puedo a bajar tu tarifa a un plan de S/XX para que no pierdas tu número y regalarte [XX] GB adicionales por 6 meses para que sigas disfrutando con los beneficios de tu plan con mas GB y pagando menos ¿Te activamos el nuevo plan?',
-}
+const speechCapl = (precio: string, beneficio: string): Speech => ({
+    etiqueta: 'Speech CAPL · S/' + precio,
+    texto: 'Comprendo tu situación. Como alternativa, puedo ofrecerte un cambio a un plan de S/' + precio + ' con ' + beneficio + '. Así mantienes tu número y accedes a los beneficios de ese plan. ¿Te gustaría que revisemos la activación?',
+})
 const OFERTA_1_ADIC = 'REPO + 20% x 6 m. Si no acepta REPO solo Dscto S/5x6m'
 
 export const CASOS_ADICIONAL: { id: string; titulo: string; bloques: Bloque[] }[] = [
@@ -170,7 +163,7 @@ export const CASOS_ADICIONAL: { id: string; titulo: string; bloques: Bloque[] }[
                 ],
             },
             { titulo: 'Oferta 1', texto: OFERTA_1_ADIC, speeches: [SPEECH_ADIC_O1] },
-            { titulo: 'Oferta 2', texto: 'CAPL 29.9 (20GB +30GBx6m)', speeches: [SPEECH_ADIC_O2] },
+            { titulo: 'Oferta 2', texto: 'CAPL 29.9 (20GB +30GBx6m)', speeches: [speechCapl('29.90', '20 GB y 30 GB adicionales por 6 meses')] },
         ],
     },
     {
@@ -211,7 +204,7 @@ export const CASOS_ADICIONAL: { id: string; titulo: string; bloques: Bloque[] }[
                 ],
             },
             { titulo: 'Oferta 1', texto: OFERTA_1_ADIC, speeches: [SPEECH_ADIC_O1] },
-            { titulo: 'Oferta 2', texto: 'CAPL 39.90 (125GB +100GBx6m)', speeches: [SPEECH_ADIC_O2] },
+            { titulo: 'Oferta 2', texto: 'CAPL 39.90 (125GB +100GBx6m)', speeches: [speechCapl('39.90', '125 GB y 100 GB adicionales por 6 meses')] },
         ],
     },
     {

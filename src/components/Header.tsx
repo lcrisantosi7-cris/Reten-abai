@@ -1,6 +1,6 @@
 
 import type { Seccion } from '../types'
-import { ClipboardList, Clock, Headset, History, House, Settings, Wrench } from 'lucide-react'
+import { Bot, ClipboardList, Clock, Headset, History, House, Settings, Wrench } from 'lucide-react'
 
 
 interface HeaderProps {
@@ -15,6 +15,7 @@ const PESTAÑAS = [
     { id: 'inicio', nombre: 'Inicio', Icono: House },
     { id: 'tipificaciones', nombre: 'Tipificaciones', Icono: ClipboardList },
     { id: 'herramientas', nombre: 'Herramientas', Icono: Wrench },
+    { id: 'copiloto', nombre: 'Copiloto IA', Icono: Bot },
 
 ] as const
 

@@ -1,13 +1,13 @@
-import { CASOS_ADICIONAL, FILAS_ANTIGUA, IP_BLOQUE, MOTIVOS_REGLAS, PARRILLA, REGLAS_ADICIONAL, REGLAS_ANTIGUA, REGLAS_MAXIMO, SPEECH_OFERTA_1, SPEECH_REPO, SPEECHS_CAPL, ULTIMA_OPCION } from '../src/data/herramientas'
-import { MOTIVOS_MOVIL } from '../src/data/motivos'
-import { RESULTADOS_NO_APLICA } from '../src/data/noAplica'
+import { CASOS_ADICIONAL, FILAS_ANTIGUA, IP_BLOQUE, MOTIVOS_REGLAS, PARRILLA, REGLAS_ADICIONAL, REGLAS_ANTIGUA, REGLAS_MAXIMO, SPEECH_OFERTA_1, SPEECH_REPO, SPEECHS_CAPL, ULTIMA_OPCION } from '../src/data/herramientas.ts'
+import { MOTIVOS_MOVIL } from '../src/data/motivos.ts'
+import { RESULTADOS_NO_APLICA } from '../src/data/noAplica.ts'
 
 type Message = { role: 'user' | 'assistant'; text: string }
 type RequestBody = { messages?: Message[]; context?: string; mode?: 'asesor' | 'speech' | 'objeciones' | 'simulador' }
 type VercelRequest = { method?: string; body?: unknown; headers: Record<string, string | string[] | undefined> }
 type VercelResponse = { setHeader(name: string, value: string): void; status(code: number): VercelResponse; json(body: unknown): void }
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
+const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
 const MAX_MESSAGES = 12
 const MAX_MESSAGE_LENGTH = 2500
 const MAX_TOTAL_LENGTH = 9000
