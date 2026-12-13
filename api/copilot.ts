@@ -51,7 +51,23 @@ function isRateLimited(ip: string): boolean {
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store')
   res.setHeader('X-Content-Type-Options', 'nosniff')
-  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'Método no permitido.' }) }
+  if (req.method === 'GET') {
+    const apiKey = process.env.GEMINI_API_KEY
+    if (!apiKey) return res.status(503).json({ ok: false, configured: false, error: 'GEMINI_API_KEY no está configurada en Vercel.' })
+    try {
+      const check = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(MODEL) + '?key=' + encodeURIComponent(apiKey), { signal: AbortSignal.timeout(10_000) })
+      const modelInfo = await check.json() as { name?: string; supportedGenerationMethods?: string[]; error?: { message?: string } }
+      if (!check.ok || !modelInfo.supportedGenerationMethods?.includes('generateContent')) {
+        console.error('Gemini health check failed:', check.status, modelInfo.error?.message || 'generateContent unavailable')
+        return res.status(502).json({ ok: false, configured: true, model: MODEL, error: 'La clave existe, pero Gemini no habilita este modelo para generateContent. Revisa el modelo y el proyecto de AI Studio.' })
+      }
+      return res.status(200).json({ ok: true, configured: true, model: MODEL, message: 'Clave válida y modelo disponible.' })
+    } catch (error) {
+      console.error('Gemini health check error:', error instanceof Error ? error.message : 'unknown')
+      return res.status(504).json({ ok: false, configured: true, model: MODEL, error: 'No se pudo verificar Gemini. Revisa la conexión e inténtalo nuevamente.' })
+    }
+  }
+  if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Método no permitido.' }) }
   const origin = req.headers.origin; const host = req.headers.host
   if (typeof origin === 'string' && host) { try { if (new URL(origin).host !== host) return res.status(403).json({ error: 'Origen no autorizado.' }) } catch { return res.status(403).json({ error: 'Origen no autorizado.' }) } }
   const ipHeader = req.headers['x-forwarded-for']; const ip = (Array.isArray(ipHeader) ? ipHeader[0] : ipHeader)?.split(',')[0]?.trim() || 'unknown'
