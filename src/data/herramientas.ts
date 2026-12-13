@@ -33,13 +33,13 @@ export const SPEECH_REPO: Record<'A' | 'B' | 'C', Speech[]> = {
         {
             etiqueta: NC,
             texto:
-                'queremos darte una razón más para seguir disfrutando tu plan Movistar: podemos aumentar tus GB y regalarte [XX] GB adicionales por 6 meses, manteniendo el mismo',
+                'queremos darte una razón más para seguir disfrutando tu plan Movistar: podemos aumentar tus GB y regalarte 30 GB adicionales por 6 meses, manteniendo el mismo',
             incompleto: true,
         },
         {
             etiqueta: CR,
             texto:
-                '(Nombre del cliente), lamento mucho por los inconvenientes que pasaste y por tu permanencia, podemos aumentar tus GB y regalarte [XX] GB adicionales por 6 meses, manteniendo el mismo precio de tu',
+                '(Nombre del cliente), lamento mucho por los inconvenientes que pasaste y por tu permanencia, podemos aumentar tus GB y regalarte 30 GB adicionales por 6 meses, manteniendo el mismo precio de tu',
             incompleto: true,
         },
     ],
