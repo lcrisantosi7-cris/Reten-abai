@@ -157,8 +157,7 @@ export const CASOS_ADICIONAL: { id: string; titulo: string; bloques: Bloque[] }[
                     {
                         etiqueta: CR,
                         texto:
-                            '(Nombre del cliente), lamento mucho por los inconvenientes que pasaste y por tu permanencia, podemos regalarte 100 GB adicionales por 6 meses,225 GB en total manteniendo el',
-                        incompleto: true,
+                            '(Nombre del cliente), lamento mucho por los inconvenientes que pasaste y por tu permanencia, podemos regalarte 100 GB adicionales por 6 meses, 225 GB en total manteniendo el mismo precio de tu plan.',
                     },
                 ],
             },

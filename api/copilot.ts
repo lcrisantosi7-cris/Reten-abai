@@ -7,7 +7,7 @@ type RequestBody = { messages?: Message[]; context?: string; mode?: 'asesor' | '
 type VercelRequest = { method?: string; body?: unknown; headers: Record<string, string | string[] | undefined> }
 type VercelResponse = { setHeader(name: string, value: string): void; status(code: number): VercelResponse; json(body: unknown): void }
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
 const MAX_MESSAGES = 12
 const MAX_MESSAGE_LENGTH = 2500
 const MAX_TOTAL_LENGTH = 9000
