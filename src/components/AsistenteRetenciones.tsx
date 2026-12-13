@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, Bot, Check, Copy, GraduationCap, LoaderCircle, MessageSquareText, RotateCcw, Send, Sparkles, User, WandSparkles } from 'lucide-react'
 import { copiarAlPortapapeles } from '../lib/clipboard'
 
@@ -44,7 +44,7 @@ export default function AsistenteRetenciones() {
     try { localStorage.setItem(CLAVE, JSON.stringify(mensajes.slice(-40))) } catch { /* almacenamiento opcional */ }
   }, [mensajes])
 
-  const probarConexion = useCallback(async () => {
+  async function probarConexion() {
     setEstadoApi('comprobando')
     setEstadoDetalle('Comprobando conexión con Gemini…')
     try {
@@ -57,9 +57,25 @@ export default function AsistenteRetenciones() {
       setEstadoApi('error')
       setEstadoDetalle(err instanceof Error ? err.message : 'No se pudo conectar con el copiloto.')
     }
-  }, [])
+  }
 
-  useEffect(() => { void probarConexion() }, [probarConexion])
+  useEffect(() => {
+    let activo = true
+    fetch('/api/copilot', { method: 'GET', cache: 'no-store' })
+      .then(async (response) => {
+        const data = await leerJson<{ ok?: boolean; model?: string; error?: string }>(response)
+        if (!activo) return
+        if (!response.ok || !data.ok) throw new Error(data.error || 'La función respondió HTTP ' + response.status)
+        setEstadoApi('conectado')
+        setEstadoDetalle('Conectado · ' + (data.model || 'Gemini disponible'))
+      })
+      .catch((err: unknown) => {
+        if (!activo) return
+        setEstadoApi('error')
+        setEstadoDetalle(err instanceof Error ? err.message : 'No se pudo conectar con el copiloto.')
+      })
+    return () => { activo = false }
+  }, [])
   useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' }) }, [mensajes, cargando])
 
   async function consultar(conversacion: Mensaje[]) {
