@@ -5,6 +5,7 @@ import { copiarAlPortapapeles } from '../lib/clipboard'
 type Contexto = 'inicio' | 'antigua' | 'maximo' | 'adicional' | 'motivos'
 type Modo = 'asesor' | 'speech' | 'objeciones' | 'simulador'
 type Mensaje = { id: string; rol: 'assistant' | 'user'; texto: string; fecha: string }
+type EstadoApi = 'comprobando' | 'conectado' | 'error'
 const CLAVE = 'retentool:copiloto:gemini:v2'
 const modos: { id: Modo; label: string; icon: typeof Bot }[] = [
   { id: 'asesor', label: 'Asesor', icon: Bot }, { id: 'speech', label: 'Speech', icon: WandSparkles },
@@ -22,9 +23,11 @@ export default function AsistenteRetenciones({ contexto = 'inicio' }: { contexto
   const [mensajes, setMensajes] = useState<Mensaje[]>(() => { try { return JSON.parse(localStorage.getItem(`${CLAVE}:${contexto}`) || '[]') as Mensaje[] } catch { return [] } })
   const [entrada, setEntrada] = useState(''); const [copiado, setCopiado] = useState<string | null>(null)
   const [cargando, setCargando] = useState(false); const [modo, setModo] = useState<Modo>('asesor'); const [error, setError] = useState('')
+  const [estadoApi, setEstadoApi] = useState<EstadoApi>('comprobando'); const [estadoDetalle, setEstadoDetalle] = useState('Verificando conexión con Gemini…'); const [claveCargada, setClaveCargada] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null); const clave = useMemo(() => `${CLAVE}:${contexto}`, [contexto])
-  useEffect(() => { try { setMensajes(JSON.parse(localStorage.getItem(clave) || '[]') as Mensaje[]) } catch { setMensajes([]) } }, [clave])
-  useEffect(() => { try { localStorage.setItem(clave, JSON.stringify(mensajes.slice(-40))) } catch { /* almacenamiento opcional */ } }, [clave, mensajes])
+  useEffect(() => { try { setMensajes(JSON.parse(localStorage.getItem(clave) || '[]') as Mensaje[]) } catch { setMensajes([]) } setClaveCargada(clave) }, [clave])
+  useEffect(() => { if (claveCargada !== clave) return; try { localStorage.setItem(clave, JSON.stringify(mensajes.slice(-40))) } catch { /* almacenamiento opcional */ } }, [clave, claveCargada, mensajes])
+  useEffect(() => { let activo = true; setEstadoApi('comprobando'); setEstadoDetalle('Verificando conexión con Gemini…'); fetch('/api/copilot', { method: 'GET', cache: 'no-store' }).then(async (r) => { const d = await r.json() as { ok?: boolean; model?: string; error?: string }; if (!activo) return; if (r.ok && d.ok) { setEstadoApi('conectado'); setEstadoDetalle('Gemini disponible · ' + (d.model || 'modelo activo')) } else { setEstadoApi('error'); setEstadoDetalle(d.error || 'No se pudo conectar con Gemini.') } }).catch(() => { if (activo) { setEstadoApi('error'); setEstadoDetalle('No se encontró /api/copilot. Verifica el deployment de Vercel.') } }); return () => { activo = false } }, [])
   useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' }) }, [mensajes, cargando])
   async function enviar(texto = entrada) {
     const pregunta = texto.trim(); if (!pregunta || cargando) return
@@ -42,8 +45,8 @@ export default function AsistenteRetenciones({ contexto = 'inicio' }: { contexto
   return (
     <section className="overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 bg-gradient-to-r from-blue-50 to-white px-4 py-3 sm:px-5">
-        <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-blue-600 text-white"><Bot className="size-5" /></span><div><h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">Copiloto IA de retenciones <Sparkles className="size-3.5 text-blue-500" /></h3><p className="text-xs text-slate-500">Gemini conectado al Mix de herramientas</p></div></div>
-        <button type="button" onClick={reiniciar} title="Nueva conversación" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"><RotateCcw className="size-3.5" /><span className="hidden sm:inline">Nuevo chat</span></button>
+        <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-blue-600 text-white"><Bot className="size-5" /></span><div><h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">Copiloto IA de retenciones <Sparkles className="size-3.5 text-blue-500" /></h3><p className="flex items-center gap-1.5 text-xs text-slate-500"><span className={`size-1.5 rounded-full ${estadoApi === 'conectado' ? 'bg-emerald-500' : estadoApi === 'error' ? 'bg-red-500' : 'animate-pulse bg-amber-400'}`} />{estadoDetalle}</p></div></div>
+        <div className="flex gap-2"><button type="button" onClick={() => { setEstadoApi('comprobando'); fetch('/api/copilot', { method: 'GET', cache: 'no-store' }).then(async r => { const d = await r.json() as { ok?: boolean; model?: string; error?: string }; setEstadoApi(r.ok && d.ok ? 'conectado' : 'error'); setEstadoDetalle(d.error || (d.model ? 'Gemini disponible · ' + d.model : 'No se pudo conectar con Gemini.')) }).catch(() => { setEstadoApi('error'); setEstadoDetalle('No se encontró /api/copilot.') }) }} title="Comprobar conexión con Gemini" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"><Sparkles className="size-3.5" /><span className="hidden sm:inline">Probar IA</span></button><button type="button" onClick={reiniciar} title="Nueva conversación" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"><RotateCcw className="size-3.5" /><span className="hidden sm:inline">Nuevo chat</span></button></div>
       </div>
       <div className="flex flex-wrap gap-1.5 border-b border-slate-100 px-3 py-2.5 sm:px-4">{modos.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => setModo(id)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${modo === id ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}><Icon className="size-3.5" />{label}</button>)}</div>
       <div ref={scrollRef} className="max-h-[430px] min-h-[190px] space-y-3 overflow-y-auto p-4" aria-live="polite">
