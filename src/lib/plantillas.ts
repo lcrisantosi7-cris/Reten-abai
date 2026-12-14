@@ -3,8 +3,9 @@ const clean=(v?:string|null)=>(v??'').trim()
 const line=(p:string,k:string,v?:string|null)=>`${p}${k}: ${clean(v)}`
 export function generarPlantillaGeneral(d:DatosGeneral):string{
  const noAplica=d.intencion==='No aplica'||(d.intencion==='Baja Postpago'&&d.tokenNoAplica)
+ const motivosToken=d.tokenNoAplicaMotivos.map(v=>v.replace(/^NO APLICA\\s*-\\s*/i,'').trim()).filter(Boolean)
  const motivoNoAplica=d.intencion==='Baja Postpago'
-   ? (d.tokenNoAplicaMotivos[0]??'NO TIENE TOKEN ACTIVO')
+   ? (motivosToken.join(' | ')||'NO TIENE TOKEN ACTIVO')
    : (d.subMotivo||d.motivo||'MOTIVO NO ESPECIFICADO')
  const tools=[...d.herramientas];if(d.herramientaOtro.trim())tools.push(d.herramientaOtro.trim())
  const details:string[]=[]
@@ -25,17 +26,16 @@ export function generarPlantillaGeneral(d:DatosGeneral):string{
  if(d.casoId.trim()&&!noAplica)lines.push(line('✓ ','Caso ID',d.casoId))
  if(noAplica){
   lines.push(line('✓ ','Resultado',`NO APLICA - ${motivoNoAplica}`))
-  if(d.intencion==='Baja Postpago')lines.push('! TOKEN: NO TIENE TOKEN ACTIVO')
  }else{
   if(d.intencion)lines.push(line('✓ ','Intención',d.intencion))
   if(d.motivo)lines.push(line('✓ ','Motivo',d.motivo))
   if(d.subMotivo)lines.push(line('✓ ','Sub. Motivo',d.subMotivo))
-  if(d.intencion==='Baja Postpago'&&d.token.trim())lines.push(line('! ','Token',d.token))
   lines.push(line('✓ ','Herramienta',d.retencion==='No retenido'?'NO RETENIDO':toolText))
   lines.push(line('✓ ','Nº Orden',d.retencion==='No retenido'?'NO APLICA - CLIENTE NO RETENIDO':d.nroOrden))
   lines.push(line('✓ ','Resultado',d.retencion||d.resultado))
   if(d.codVisor)lines.push(line('✓ ','Cod. Visor',d.codVisor))
  }
+ if(d.intencion==='Baja Postpago')lines.push(d.tokenNoAplica?'! TOKEN: NO TIENE TOKEN ACTIVO':line('! ','Token',d.token))
  return lines.join('\\n')
 }
 export const tieneDatos=(d:Record<string,unknown>)=>Object.values(d).some(v=>Array.isArray(v)?v.length>0:typeof v==='boolean'?v:String(v??'').trim()!=='')
