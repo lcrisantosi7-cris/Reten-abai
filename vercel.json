@@ -5,11 +5,5 @@
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
-  ],
-  "functions": {
-    "api/copilot.ts": {
-      "maxDuration": 30,
-      "includeFiles": "src/data/**/*.ts"
-    }
-  }
+  ]
 }
