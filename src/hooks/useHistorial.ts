@@ -16,6 +16,9 @@ export function useHistorial() {
         (nueva: Omit<EntradaHistorial, 'id' | 'fecha'>) => {
             setGuardadas((prev) => {
                 const vigentes = purgarHistorial(prev)
+                const ultima = vigentes[0]
+                // Repetir la copia sin cambios no debe crear otra llamada.
+                if (ultima && ((nueva.huella && ultima.huella === nueva.huella) || (!nueva.huella && ultima.texto === nueva.texto))) return vigentes
                 return [
                     {
                         ...nueva,
