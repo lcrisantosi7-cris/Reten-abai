@@ -104,11 +104,13 @@ export function ChoiceGroup<T extends string>({
     options,
     value,
     onChange,
+    optionStyles = {},
 }: {
     label: string
     options: readonly T[]
     value: T | ''
     onChange: (v: T | '') => void
+    optionStyles?: Record<string, string>
 }) {
     return (
         <div role="radiogroup" aria-label={label}>
@@ -124,7 +126,7 @@ export function ChoiceGroup<T extends string>({
                             aria-checked={activo}
                             onClick={() => onChange(activo ? '' : op)}
                             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition active:scale-[0.98] ${activo
-                                    ? 'border-blue-600 bg-blue-600 text-white shadow-sm'
+                                    ? (optionStyles[op] || 'border-blue-600 bg-blue-600 text-white shadow-sm')
                                     : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
                                 }`}
                         >
