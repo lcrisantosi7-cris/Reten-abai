@@ -25,7 +25,13 @@ export function generarPlantillaGeneral(d:DatosGeneral):string{
  if(d.ciclo.trim())lines.push(line('✓ ','Ciclo',d.ciclo))
  if(d.casoId.trim()&&!noAplica)lines.push(line('✓ ','Caso ID',d.casoId))
  if(noAplica){
-  lines.push(line('✓ ','Resultado',`NO APLICA - ${motivoNoAplica}`))
+  lines.push(line('✓ ','Resultado','NO APLICA'))
+  if(d.intencion==='Baja Postpago' && d.tokenNoAplica){
+   for(const motivo of motivosToken) lines.push(line('✓ ','Motivo',motivo))
+   if(motivosToken.length===0) lines.push(line('✓ ','Motivo','NO TIENE TOKEN ACTIVO'))
+  }else{
+   lines.push(line('✓ ','Motivo',motivoNoAplica))
+  }
  }else{
   if(d.intencion)lines.push(line('✓ ','Intención',d.intencion))
   if(d.motivo)lines.push(line('✓ ','Motivo',d.motivo))
