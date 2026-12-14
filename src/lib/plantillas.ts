@@ -1,12 +1,12 @@
 import type {DatosGeneral} from '../types'
+import {MOTIVOS_NO_APLICA_MOVIL} from '../data/motivosNoAplica'
 const clean=(v?:string|null)=>(v??'').trim()
 const line=(p:string,k:string,v?:string|null)=>`${p}${k}: ${clean(v)}`
 export function generarPlantillaGeneral(d:DatosGeneral):string{
  const noAplica=d.intencion==='No aplica'||(d.intencion==='Baja Postpago'&&d.tokenNoAplica)
  const motivosToken=d.tokenNoAplicaMotivos.map(v=>v.replace(/^NO APLICA\s*-\s*/i,'').trim()).filter(Boolean)
- const motivoNoAplica=d.intencion==='Baja Postpago'
-   ? (motivosToken.join(' | ')||'NO TIENE TOKEN ACTIVO')
-   : (d.subMotivo||d.motivo||'MOTIVO NO ESPECIFICADO')
+ const seleccionNoAplica=MOTIVOS_NO_APLICA_MOVIL.find(m=>m.motivo===d.motivo)
+ const detalleNoAplica=seleccionNoAplica?.submotivos.find(m=>m.nombre===d.subMotivo)
  const tools=[...d.herramientas];if(d.herramientaOtro.trim())tools.push(d.herramientaOtro.trim())
  const details:string[]=[]
  if(d.herramientas.includes('CAPL MAX. #Plan')&&d.caplMaxPlan)details.push(`Plan: S/${d.caplMaxPlan}`)
@@ -30,7 +30,9 @@ export function generarPlantillaGeneral(d:DatosGeneral):string{
    for(const motivo of motivosToken) lines.push(line('✓ ','Motivo',motivo))
    if(motivosToken.length===0) lines.push(line('✓ ','Motivo','NO TIENE TOKEN ACTIVO'))
   }else{
-   lines.push(line('✓ ','Motivo',motivoNoAplica))
+   if(d.motivo) lines.push(line('✓ ','Motivo - Otros',d.motivo))
+   if(d.subMotivo) lines.push(line('✓ ','Sub Motivo',d.subMotivo))
+   if(detalleNoAplica?.leyenda) lines.push(line('✓ ','Leyenda',detalleNoAplica.leyenda))
   }
  }else{
   if(d.intencion)lines.push(line('✓ ','Intención',d.intencion))
