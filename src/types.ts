@@ -23,4 +23,4 @@ export type Acento='azul'|'violeta'|'verde'|'rosa'|'naranja'
 export type TamanoTexto='pequeno'|'normal'|'grande'
 export type Ajustes={tema:Tema;acento:Acento;texto:TamanoTexto;animaciones:boolean}
 export const AJUSTES_INICIALES:Ajustes={tema:'claro',acento:'azul',texto:'normal',animaciones:true}
-export type EntradaHistorial={id:string;fecha:string;modalidad:Modalidad;resumen:string;texto:string;categoria?:CategoriaHistorial}
+export type EntradaHistorial={id:string;fecha:string;modalidad:Modalidad;resumen:string;texto:string;categoria?:CategoriaHistorial;huella?:string}
