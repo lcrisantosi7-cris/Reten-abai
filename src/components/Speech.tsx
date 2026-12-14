@@ -1,0 +1,1 @@
+export default function Speech(){return <section className="animate-fade-up space-y-2"><h1 className="text-2xl font-semibold tracking-tight text-slate-950">Speech</h1><div className="grid min-h-64 place-items-center rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center"><p className="text-sm text-slate-400">Sección en preparación.</p></div></section>}

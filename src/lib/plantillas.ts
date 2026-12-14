@@ -1,67 +1,15 @@
-import type { DatosGeneral, DatosNoAplica, Modalidad } from '../types'
-
-/** Si es true, la plantilla copiada empieza con "Plantilla General:" / "Plantilla NO APLICA:". */
-export const INCLUIR_TITULO = false
-/** Separador entre el Resultado del catálogo y el detalle adicional. */
-export const SEPARADOR_DETALLE = ' | '
-
-const limpio = (valor?: string | null): string => (valor ?? '').trim()
-
-const linea = (prefijo: string, etiqueta: string, valor?: string | null): string =>
-    `${prefijo}${etiqueta}: ${limpio(valor)}`
-
-const ALERTA = '! '
-const CHECK = ' ✓ '
-
-export function generarPlantillaGeneral(d: DatosGeneral): string {
-    const lineas = [
-        linea(ALERTA, 'Transferido', d.transferido),
-        linea(CHECK, 'Nombre', d.nombre),
-        linea(CHECK, 'ConnID', d.connId),
-        linea(CHECK, 'Ani', d.ani),
-        linea(CHECK, 'Nac', d.nac),
-        linea(CHECK, 'Nº Referencia', d.nroReferencia),
-        linea(CHECK, 'Intención', d.intencion),
-        linea(CHECK, 'Motivo', d.motivo),
-        linea(CHECK, 'Sub. Motivo', d.subMotivo),
-        linea(CHECK, 'Plan', d.plan),
-        linea(CHECK, 'Ciclo', d.ciclo),
-        linea(CHECK, 'Caso ID', d.casoId),
-        linea(CHECK, 'Herramienta', d.herramienta),
-        linea(CHECK, 'Nº Orden', d.nroOrden),
-        linea(CHECK, 'Resultado', d.resultado),
-        linea(CHECK, 'Cod. Visor', d.codVisor),
-        linea(ALERTA, 'Token', d.token),
-    ]
-    const cuerpo = lineas.join('\n')
-    return INCLUIR_TITULO ? `Plantilla General:\n\n${cuerpo}` : cuerpo
+import type {DatosGeneral} from '../types'
+const clean=(v?:string|null)=>(v??'').trim()
+const line=(p:string,k:string,v?:string|null)=>`${p}${k}: ${clean(v)}`
+export function generarPlantillaGeneral(d:DatosGeneral):string{
+ const tools=[...d.herramientas];if(d.herramientaOtro.trim())tools.push(d.herramientaOtro.trim())
+ const details:string[]=[]
+ if(d.herramientas.includes('CAPL MAX. #Plan')&&d.caplMaxPlan)details.push(`Plan: S/${d.caplMaxPlan}`)
+ if(d.herramientas.includes('Ajuste Digital')){if(d.ajusteMonto)details.push(`Ajuste: S/${d.ajusteMonto}`);if(d.ajustePagar)details.push(`Monto a pagar: S/${d.ajustePagar}`)}
+ if(d.herramientas.includes('Cambio de Número #númeroNuevo')&&d.nuevoNumero)details.push(`Nuevo número: ${d.nuevoNumero}`)
+ const toolText=[...tools,...details].join(' | ')
+ const lines=[line('! ','Transferido',d.transferido),line('✓ ','Nombre',d.nombre),line('✓ ','ConnID',d.connId),line('✓ ','Ani',d.ani),line('✓ ','Nac',d.nac),line('✓ ','Nº Referencia',d.nroReferencia),line('✓ ','Intención',d.intencion),line('✓ ','Motivo',d.motivo),line('✓ ','Sub. Motivo',d.subMotivo),line('✓ ','Plan',d.plan),line('✓ ','Ciclo',d.ciclo),line('✓ ','Caso ID',d.casoId),line('✓ ','Herramienta',d.retencion==='No retenido'?'NO RETENIDO':toolText),line('✓ ','Nº Orden',d.retencion==='No retenido'?'NO APLICA - CLIENTE NO RETENIDO':d.nroOrden),line('✓ ','Resultado',d.retencion||d.resultado),line('✓ ','Cod. Visor',d.codVisor)]
+ if(d.intencion==='Baja Postpago'){lines.push(line('! ','Token',d.tokenNoAplica?'NO APLICA':d.token));if(d.tokenNoAplicaMotivos.length)lines.push(line('✓ ','Motivo NO APLICA',d.tokenNoAplicaMotivos.join(' | ')))}
+ return lines.join('\n')
 }
-export function generarPlantillaNoAplica(d: DatosNoAplica): string {
-    const resultado = [limpio(d.resultado), limpio(d.detalle)]
-        .filter(Boolean)
-        .join(SEPARADOR_DETALLE)
-
-    const lineas = [
-        linea(CHECK, 'Nombre', d.nombre),
-        linea(CHECK, 'ConnID', d.connId),
-        linea(CHECK, 'Ani', d.ani),
-        linea(CHECK, 'Nac', d.nac),
-        linea(CHECK, 'Nº Referencia', d.nroReferencia),
-        linea(CHECK, 'Resultado', resultado),
-    ]
-    const cuerpo = lineas.join('\n')
-    return INCLUIR_TITULO ? `Plantilla NO APLICA:\n\n${cuerpo}` : cuerpo
-}
-
-export function generarPlantilla(
-    modalidad: Modalidad,
-    general: DatosGeneral,
-    noAplica: DatosNoAplica,
-): string {
-    return modalidad === 'general'
-        ? generarPlantillaGeneral(general)
-        : generarPlantillaNoAplica(noAplica)
-}
-
-export const tieneDatos = (datos: Record<string, string>): boolean =>
-    Object.values(datos).some((v) => v.trim() !== '')
+export const tieneDatos=(d:Record<string,unknown>)=>Object.values(d).some(v=>Array.isArray(v)?v.length>0:typeof v==='boolean'?v:String(v??'').trim()!=='')

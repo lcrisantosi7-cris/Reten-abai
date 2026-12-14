@@ -1,0 +1,9 @@
+import {ExternalLink,FileText} from 'lucide-react'
+import {Panel} from './ui'
+const LINKS=[
+ {name:'Procedimiento General',desc:'Procedimiento de retenciones móvil APC - IN.',url:'https://geniomovistar.com.pe/pluginfile.php/440669/mod_resource/content/47/PROC-3097_Retenciones%20Movil%20APC%20-%20IN.pdf'},
+ {name:'Mix de herramientas',desc:'Documento de ofertas, bonos, descuentos y herramientas disponibles.',url:'https://geniomovistar.com.pe/pluginfile.php/440677/mod_resource/content/41/Mix%20de%20herramientas%20APC%20IN.pdf'},
+ {name:'Contrato de retenidos',desc:'Contratos de clientes retenidos móvil APC - OUT.',url:'https://geniomovistar.com.pe/pluginfile.php/464431/mod_resource/content/7/CONTRATOS%20RETENIDOS%20MOVIL%20APC%20OUT.pdf'},
+ {name:'Ciclos de planes',desc:'Documento de validación de ciclos móvil.',url:'https://geniomovistar.com.pe/pluginfile.php/440665/mod_resource/content/1/Validaci%C3%B3n%20de%20Ciclos%20M%C3%B3vil.pdf'}
+]
+export default function LinksHerramientas(){return <div className="animate-fade-up space-y-5"><div><h1 className="text-2xl font-semibold tracking-tight text-slate-950">Links de herramientas</h1><p className="mt-1 text-sm text-slate-500">Acceso directo a los documentos de consulta para la gestión.</p></div><div className="grid gap-4 sm:grid-cols-2">{LINKS.map(x=><Panel key={x.name} titulo={x.name} icono={<FileText className="size-4"/>}><p className="mb-4 text-sm leading-6 text-slate-600">{x.desc}</p><a href={x.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700">Abrir documento <ExternalLink className="size-4"/></a></Panel>)}</div></div>}

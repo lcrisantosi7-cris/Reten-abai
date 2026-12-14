@@ -1,106 +1,32 @@
-import { FileText, Layers, PhoneIncoming } from 'lucide-react'
-import { MOTIVOS_MOVIL } from '../data/motivos'
-import { OPCIONES_INTENCION, OPCIONES_TRANSFERIDO } from '../types'
-import type { DatosGeneral } from '../types'
-import { ChoiceGroup, Panel, SelectField, TextField } from './ui'
-
-interface Props {
-    datos: DatosGeneral
-    onChange: (cambios: Partial<DatosGeneral>) => void
+import {FileText,Layers,PhoneIncoming,ShieldCheck,Wrench} from 'lucide-react'
+import {MOTIVOS_MOVIL} from '../data/motivos'
+import {OPCIONES_INTENCION,OPCIONES_RETENCION,OPCIONES_TRANSFERIDO} from '../types'
+import type {DatosGeneral} from '../types'
+import {ChoiceGroup,Panel,SelectField} from './ui'
+const TOOLS=['Bono 30GB * 6 Meses','Bono 50GB * 6 Meses','20% dscto * 6 meses','50% dscto * 6 meses','30% dscto * 6 meses','Reset','CAPL MAX. #Plan','Cambio de Número #númeroNuevo','Suspención APC','Argumentario','Ajuste Digital']
+const TOKEN_REASONS=['NO APLICA - NO PUEDE ACTIVAR TOKEN | SE ENVIA SMS/CORREO','NO APLICA - NO ES TITULAR','NO APLICA - TOKEN INCORRECTO MÁS DE 3 VECES']
+function Field({label,value,onChange,disabled=false,placeholder='',inputMode='text'}:{label:string;value:string;onChange:(v:string)=>void;disabled?:boolean;placeholder?:string;inputMode?:'text'|'numeric'|'decimal'|'tel'}){
+ return <label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">{label}</span><input value={value} disabled={disabled} inputMode={inputMode} autoComplete="off" spellCheck={false} placeholder={placeholder} onChange={e=>onChange(e.target.value)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"/></label>
 }
-
-export default function FormGeneral({ datos, onChange }: Props) {
-    const submotivos = MOTIVOS_MOVIL.find((m) => m.motivo === datos.motivo)?.submotivos ?? []
-
-    return (
-        <div className="space-y-4">
-            <Panel titulo="Datos de la llamada" icono={<PhoneIncoming className="size-4" />}>
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="sm:col-span-2">
-                        <ChoiceGroup
-                            label="Transferido"
-                            options={OPCIONES_TRANSFERIDO}
-                            value={datos.transferido}
-                            onChange={(v) => onChange({ transferido: v })}
-                        />
-                    </div>
-                    <TextField label="Nombre" value={datos.nombre} onChange={(v) => onChange({ nombre: v })} />
-                    <TextField label="ConnID" value={datos.connId} onChange={(v) => onChange({ connId: v })} />
-                    <TextField label="ANI" value={datos.ani} onChange={(v) => onChange({ ani: v })} />
-                    <TextField label="NAC" value={datos.nac} onChange={(v) => onChange({ nac: v })} />
-                    <TextField
-                        label="N.º Referencia"
-                        value={datos.nroReferencia}
-                        onChange={(v) => onChange({ nroReferencia: v })}
-                    />
-                </div>
-            </Panel>
-
-            <Panel titulo="Clasificación" icono={<Layers className="size-4" />}>
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="sm:col-span-2">
-                        <ChoiceGroup
-                            label="Intención"
-                            options={OPCIONES_INTENCION}
-                            value={datos.intencion}
-                            onChange={(v) => onChange({ intencion: v })}
-                        />
-                    </div>
-                    <SelectField
-                        label="Motivo"
-                        value={datos.motivo}
-                        onChange={(v) => onChange({ motivo: v, subMotivo: '' })}
-                    >
-                        {MOTIVOS_MOVIL.map((m) => (
-                            <option key={m.motivo} value={m.motivo}>
-                                {m.motivo}
-                            </option>
-                        ))}
-                    </SelectField>
-                    <SelectField
-                        label="Sub. Motivo"
-                        value={datos.subMotivo}
-                        onChange={(v) => onChange({ subMotivo: v })}
-                        disabled={datos.motivo === ''}
-                        placeholder={datos.motivo === '' ? 'Primero elige un motivo' : 'Seleccionar…'}
-                    >
-                        {submotivos.map((s) => (
-                            <option key={s} value={s}>
-                                {s}
-                            </option>
-                        ))}
-                    </SelectField>
-                </div>
-            </Panel>
-
-            <Panel titulo="Gestión" icono={<FileText className="size-4" />}>
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <TextField label="Plan" value={datos.plan} onChange={(v) => onChange({ plan: v })} />
-                    <TextField label="Ciclo" value={datos.ciclo} onChange={(v) => onChange({ ciclo: v })} />
-                    <TextField label="Caso ID" value={datos.casoId} onChange={(v) => onChange({ casoId: v })} />
-                    <TextField
-                        label="Herramienta"
-                        value={datos.herramienta}
-                        onChange={(v) => onChange({ herramienta: v })}
-                    />
-                    <TextField
-                        label="N.º Orden"
-                        value={datos.nroOrden}
-                        onChange={(v) => onChange({ nroOrden: v })}
-                    />
-                    <TextField
-                        label="Resultado"
-                        value={datos.resultado}
-                        onChange={(v) => onChange({ resultado: v })}
-                    />
-                    <TextField
-                        label="Cod. Visor"
-                        value={datos.codVisor}
-                        onChange={(v) => onChange({ codVisor: v })}
-                    />
-                    <TextField label="Token" value={datos.token} onChange={(v) => onChange({ token: v })} />
-                </div>
-            </Panel>
-        </div>
-    )
+export default function FormGeneral({datos:d,onChange:c}:{datos:DatosGeneral;onChange:(v:Partial<DatosGeneral>)=>void}){
+ const sub=MOTIVOS_MOVIL.find(m=>m.motivo===d.motivo)?.submotivos??[]
+ const baja=d.intencion==='Baja Postpago'
+ const locked=baja&&(d.tokenNoAplica||!d.token)
+ const toggleTool=(t:string)=>c({herramientas:d.herramientas.includes(t)?d.herramientas.filter(x=>x!==t):[...d.herramientas,t]})
+ const toggleReason=(t:string)=>c({tokenNoAplicaMotivos:d.tokenNoAplicaMotivos.includes(t)?d.tokenNoAplicaMotivos.filter(x=>x!==t):[...d.tokenNoAplicaMotivos,t]})
+ return <div className="space-y-4">
+ <Panel titulo="Datos de la llamada" icono={<PhoneIncoming className="size-4"/>}><div className="grid gap-4 sm:grid-cols-2"><div className="sm:col-span-2"><ChoiceGroup label="Transferido" options={OPCIONES_TRANSFERIDO} value={d.transferido} onChange={v=>c({transferido:v})}/></div>
+ <Field label="Nombre" value={d.nombre} onChange={v=>c({nombre:v})}/><Field label="ConnID" value={d.connId} placeholder="Solo números y guiones" onChange={v=>c({connId:v.replace(/[^0-9-]/g,'')})}/><Field label="ANI" value={d.ani} inputMode="numeric" onChange={v=>c({ani:v.replace(/\D/g,'')})}/><Field label="NAC" value={d.nac} inputMode="numeric" onChange={v=>c({nac:v.replace(/\D/g,'')})}/><Field label="N.º Referencia" value={d.nroReferencia} inputMode="numeric" onChange={v=>c({nroReferencia:v.replace(/\D/g,'')})}/></div></Panel>
+ <Panel titulo="Clasificación / Intención" icono={<Layers className="size-4"/>}><ChoiceGroup label="Intención" options={OPCIONES_INTENCION} value={d.intencion} onChange={v=>c({intencion:v,motivo:'',subMotivo:'',token:'',tokenNoAplica:false,tokenNoAplicaMotivos:[],retencion:'',resultado:''})}/>{d.intencion&&<div className="mt-4 grid gap-4 sm:grid-cols-2"><SelectField label="Motivo" value={d.motivo} onChange={v=>c({motivo:v,subMotivo:''})} disabled={locked}>{MOTIVOS_MOVIL.map(m=><option key={m.motivo} value={m.motivo}>{m.motivo}</option>)}</SelectField><SelectField label="Sub. Motivo" value={d.subMotivo} onChange={v=>c({subMotivo:v})} disabled={locked||!d.motivo} placeholder={!d.motivo?'Primero elige un motivo':'Seleccionar…'}>{sub.map(s=><option key={s} value={s}>{s}</option>)}</SelectField></div>}</Panel>
+ {baja&&<Panel titulo="Validación de titularidad" icono={<ShieldCheck className="size-4"/>}><div className="grid gap-4 sm:grid-cols-2"><Field label="Token (solo números)" value={d.token} inputMode="numeric" disabled={d.tokenNoAplica} onChange={v=>c({token:v.replace(/\D/g,'')})} placeholder="Ingresa el token"/><div className="flex flex-col justify-end"><button type="button" aria-pressed={d.tokenNoAplica} onClick={()=>c({tokenNoAplica:!d.tokenNoAplica,token:'',tokenNoAplicaMotivos:[]})} className={`rounded-lg border px-3 py-2 text-sm font-semibold transition ${d.tokenNoAplica?'border-amber-400 bg-amber-50 text-amber-800':'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`}>{d.tokenNoAplica?'✓ NO APLICA seleccionado':'Marcar NO APLICA'}</button></div></div>
+ {d.tokenNoAplica&&<div className="mt-4 space-y-3 rounded-xl border border-amber-200 bg-amber-50/60 p-3"><p className="text-xs font-semibold text-amber-900">Puedes seleccionar varias opciones</p>{TOKEN_REASONS.map(t=><label key={t} className="flex cursor-pointer items-start gap-2 text-sm text-slate-700"><input type="checkbox" checked={d.tokenNoAplicaMotivos.includes(t)} onChange={()=>toggleReason(t)} className="mt-0.5 size-4 accent-blue-600"/><span>{t}</span></label>)}</div>}
+ {!d.tokenNoAplica&&!d.token&&<p className="mt-3 text-xs text-slate-500">Ingresa el token para habilitar el resto de campos de Baja Postpago, o marca NO APLICA.</p>}</Panel>}
+ <Panel titulo="Gestión" icono={<FileText className="size-4"/>}><div className="grid gap-4 sm:grid-cols-2"><Field label="Plan" value={d.plan} onChange={v=>c({plan:v})}/><Field label="Ciclo (solo números)" value={d.ciclo} inputMode="numeric" onChange={v=>c({ciclo:v.replace(/\D/g,'')})}/><Field label="Caso ID (solo números)" value={d.casoId} disabled={locked} inputMode="numeric" onChange={v=>c({casoId:v.replace(/\D/g,'')})}/></div>{locked&&<p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Los demás campos permanecerán bloqueados hasta ingresar un token o seleccionar NO APLICA.</p>}</Panel>
+ <Panel titulo="Herramientas aplicadas" icono={<Wrench className="size-4"/>}><div className="grid gap-3 sm:grid-cols-2">{TOOLS.map(t=><label key={t} className={`flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2.5 text-sm transition ${d.herramientas.includes(t)?'border-blue-300 bg-blue-50 text-blue-800':'border-slate-200 bg-white text-slate-700'} ${locked?'cursor-not-allowed opacity-50':''}`}><input type="checkbox" disabled={locked} checked={d.herramientas.includes(t)} onChange={()=>toggleTool(t)} className="mt-0.5 size-4 accent-blue-600"/><span>{t}</span></label>)}</div>
+ {d.herramientas.includes('CAPL MAX. #Plan')&&<div className="mt-4"><Field label="Plan / monto CAPL MAX (S/)" value={d.caplMaxPlan} disabled={locked} inputMode="decimal" placeholder="Ej. 39.9" onChange={v=>c({caplMaxPlan:v.replace(/[^0-9.]/g,'')})}/></div>}
+ {d.herramientas.includes('Ajuste Digital')&&<div className="mt-4 grid gap-4 sm:grid-cols-2"><Field label="Monto del ajuste (S/)" value={d.ajusteMonto} disabled={locked} inputMode="decimal" placeholder="Ej. 12.72" onChange={v=>c({ajusteMonto:v.replace(/[^0-9.]/g,'')})}/><Field label="Monto a pagar (S/)" value={d.ajustePagar} disabled={locked} inputMode="decimal" placeholder="Ej. 13.28" onChange={v=>c({ajustePagar:v.replace(/[^0-9.]/g,'')})}/></div>}
+ {d.herramientas.includes('Cambio de Número #númeroNuevo')&&<div className="mt-4"><Field label="Nuevo número" value={d.nuevoNumero} disabled={locked} inputMode="numeric" onChange={v=>c({nuevoNumero:v.replace(/\D/g,'')})}/></div>}
+ <div className="mt-4"><Field label="Otra herramienta (opcional)" value={d.herramientaOtro} disabled={locked} onChange={v=>c({herramientaOtro:v})}/></div></Panel>
+ {!locked&&<Panel titulo="Cierre de la gestión" icono={<ShieldCheck className="size-4"/>}><ChoiceGroup label="Resultado de retención" options={OPCIONES_RETENCION} value={d.retencion} onChange={v=>c({retencion:v,resultado:v,nroOrden:v==='No retenido'?'NO APLICA - CLIENTE NO RETENIDO':''})}/><div className="mt-4 grid gap-4 sm:grid-cols-2"><Field label="N.º Orden" value={d.retencion==='No retenido'?'NO APLICA - CLIENTE NO RETENIDO':d.nroOrden} disabled={d.retencion==='No retenido'} onChange={v=>c({nroOrden:v})}/><Field label="Cod. Visor" value={d.codVisor} onChange={v=>c({codVisor:v})}/></div></Panel>}
+ </div>
 }
