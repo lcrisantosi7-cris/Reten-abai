@@ -1,11 +1,12 @@
-export type Seccion='tipificaciones'|'links'|'speech'
+export type Seccion='tipificaciones'|'links'|'speech'|'historial'
 export type Modalidad='general'
 export const OPCIONES_TRANSFERIDO=['Sí','No'] as const
-export const OPCIONES_INTENCION=['Migración a Prepago','Baja Postpago'] as const
+export const OPCIONES_INTENCION=['Migración a Prepago','Baja Postpago','No aplica'] as const
 export const OPCIONES_RETENCION=['Retenido','No retenido'] as const
 export type Transferido=(typeof OPCIONES_TRANSFERIDO)[number]|''
 export type Intencion=(typeof OPCIONES_INTENCION)[number]|''
 export type Retencion=(typeof OPCIONES_RETENCION)[number]|''
+export type CategoriaHistorial='Retenido'|'Baja Postpago'|'No aplica'
 export type DatosGeneral={
  transferido:Transferido; nombre:string; connId:string; ani:string; nac:string; nroReferencia:string
  intencion:Intencion; motivo:string; subMotivo:string; plan:string; ciclo:string; casoId:string
@@ -22,4 +23,4 @@ export type Acento='azul'|'violeta'|'verde'|'rosa'|'naranja'
 export type TamanoTexto='pequeno'|'normal'|'grande'
 export type Ajustes={tema:Tema;acento:Acento;texto:TamanoTexto;animaciones:boolean}
 export const AJUSTES_INICIALES:Ajustes={tema:'claro',acento:'azul',texto:'normal',animaciones:true}
-export type EntradaHistorial={id:string;fecha:string;modalidad:Modalidad;resumen:string;texto:string}
+export type EntradaHistorial={id:string;fecha:string;modalidad:Modalidad;resumen:string;texto:string;categoria?:CategoriaHistorial}
