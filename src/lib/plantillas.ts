@@ -36,6 +36,6 @@ export function generarPlantillaGeneral(d:DatosGeneral):string{
   if(d.codVisor)lines.push(line('✓ ','Cod. Visor',d.codVisor))
  }
  if(d.intencion==='Baja Postpago')lines.push(d.tokenNoAplica?'! TOKEN: NO TIENE TOKEN ACTIVO':line('! ','Token',d.token))
- return lines.join('\\n')
+ return lines.join('\n')
 }
 export const tieneDatos=(d:Record<string,unknown>)=>Object.values(d).some(v=>Array.isArray(v)?v.length>0:typeof v==='boolean'?v:String(v??'').trim()!=='')
