@@ -3,7 +3,7 @@ const clean=(v?:string|null)=>(v??'').trim()
 const line=(p:string,k:string,v?:string|null)=>`${p}${k}: ${clean(v)}`
 export function generarPlantillaGeneral(d:DatosGeneral):string{
  const noAplica=d.intencion==='No aplica'||(d.intencion==='Baja Postpago'&&d.tokenNoAplica)
- const motivosToken=d.tokenNoAplicaMotivos.map(v=>v.replace(/^NO APLICA\\s*-\\s*/i,'').trim()).filter(Boolean)
+ const motivosToken=d.tokenNoAplicaMotivos.map(v=>v.replace(/^NO APLICA\s*-\s*/i,'').trim()).filter(Boolean)
  const motivoNoAplica=d.intencion==='Baja Postpago'
    ? (motivosToken.join(' | ')||'NO TIENE TOKEN ACTIVO')
    : (d.subMotivo||d.motivo||'MOTIVO NO ESPECIFICADO')
