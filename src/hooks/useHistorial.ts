@@ -16,10 +16,6 @@ export function useHistorial() {
         (nueva: Omit<EntradaHistorial, 'id' | 'fecha'>) => {
             setGuardadas((prev) => {
                 const vigentes = purgarHistorial(prev)
-                const ultima = vigentes[0]
-                if (ultima && ultima.texto === nueva.texto && ultima.modalidad === nueva.modalidad) {
-                    return vigentes
-                }
                 return [
                     {
                         ...nueva,
