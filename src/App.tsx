@@ -17,7 +17,7 @@ export default function App() {
  const [ajustes,setAjustes]=useAjustes()
  const historial=useHistorial()
  return <div className="min-h-screen bg-slate-50 text-slate-900">
-  <Header seccion={seccion} onNavegar={setSeccion} onAbrirHistorial={()=>setSeccion('historial')} onAbrirAjustes={()=>setPanel('ajustes')} totalHistorial={historial.entradas.length}/>
+  <Header seccion={seccion} onNavegar={setSeccion} onAbrirAjustes={()=>setPanel('ajustes')} totalHistorial={historial.entradas.length}/>
   <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
    {seccion==='tipificaciones'&&<Tipificaciones general={general} setGeneral={setGeneral} onCopiada={historial.agregar}/>}
    {seccion==='links'&&<LinksHerramientas/>}
