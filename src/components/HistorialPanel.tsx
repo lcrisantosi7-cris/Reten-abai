@@ -9,8 +9,8 @@ const CATEGORIAS:CategoriaHistorial[]=['Migración a Prepago','Baja Prepago','Ba
 const COLORES:Record<CategoriaHistorial,string>={'Migración a Prepago':'bg-orange-100 text-orange-800 border-orange-200','Baja Prepago':'bg-rose-100 text-rose-800 border-rose-200','Baja Postpago':'bg-red-100 text-red-800 border-red-200','No aplica':'bg-slate-100 text-slate-700 border-slate-200'}
 function intencionDe(e:EntradaHistorial):string{return e.intencion??e.texto.match(/Intención: (.+)/)?.[1]??''}
 function categoriaDe(e:EntradaHistorial):CategoriaHistorial{
- if(e.categoria)return e.categoria
  const i=intencionDe(e)
+ if(e.categoria==='No aplica')return 'No aplica'
  if(i==='Migración a Prepago')return 'Migración a Prepago'
  if(i==='Baja Prepago')return 'Baja Prepago'
  if(i==='Baja Postpago')return 'Baja Postpago'
@@ -30,8 +30,9 @@ export default function HistorialPanel({entradas,onEliminar,onVaciar}:Props){
   const noAplica=llamadas.filter(e=>resultadoDe(e)==='No aplica').length
   const total=llamadas.length
   const base=intencion==='No aplica'?entradas.length:retenidas+noRetenidas
-  const porcentaje=base?(intencion==='No aplica'?total/base*100:retenidas/base*100):0
-  return {intencion,llamadas,retenidas,noRetenidas,noAplica,total,porcentaje,base}
+  const porcentaje=base?(intencion==='No aplica'||intencion==='Baja Prepago'?total/base*100:retenidas/base*100):0
+  const participacion=entradas.length?total/entradas.length*100:0
+  return {intencion,llamadas,retenidas,noRetenidas,noAplica,total,porcentaje,base,participacion}
  }),[entradas])
  const total=entradas.length
  const filtradas=useMemo(()=>entradas.filter(e=>(filtro==='todos'||categoriaDe(e)===filtro)&&(e.resumen+' '+e.texto).toLowerCase().includes(busqueda.toLowerCase())),[entradas,filtro,busqueda])
