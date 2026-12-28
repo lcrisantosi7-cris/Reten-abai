@@ -1,7 +1,7 @@
 import type {Seccion} from '../types'
 import {BookOpen,ClipboardList,Clock,Headset,History,Settings} from 'lucide-react'
 interface Props{seccion:Seccion;onNavegar:(s:Seccion)=>void;onAbrirAjustes:()=>void;totalHistorial:number}
-const TABS=[{id:'tipificaciones',nombre:'Tipificaciones',Icono:ClipboardList},{id:'links',nombre:'Links de herramientas',Icono:BookOpen},{id:'speech',nombre:'Speech',Icono:Clock},{id:'historial',nombre:'Historial',Icono:History}] as const
+const TABS=[{id:'tipificaciones',nombre:'Tipificaciones',Icono:ClipboardList},{id:'links',nombre:'Links de herramientas',Icono:BookOpen},{id:'speech',nombre:'Copiloto',Icono:Clock},{id:'historial',nombre:'Historial',Icono:History}] as const
 const iconBtn='relative grid size-9 shrink-0 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900'
 export default function Header({seccion,onNavegar,onAbrirAjustes,totalHistorial}:Props){
  return <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur"><div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-6">

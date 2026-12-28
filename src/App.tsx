@@ -21,7 +21,7 @@ export default function App() {
   <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
    {seccion==='tipificaciones'&&<Tipificaciones general={general} setGeneral={setGeneral} onCopiada={historial.agregar}/>}
    {seccion==='links'&&<LinksHerramientas/>}
-   {seccion==='speech'&&<Speech/>}
+   {seccion==='speech'&&<Speech general={general}/>}
    {seccion==='historial'&&<HistorialPanel entradas={historial.entradas} onEliminar={historial.eliminar} onVaciar={historial.vaciar}/>}
   </main>
   {panel==='ajustes'&&<AjustesPanel ajustes={ajustes} onChange={c=>setAjustes(p=>({...p,...c}))} onRestablecer={()=>setAjustes(AJUSTES_INICIALES)} onCerrar={()=>setPanel(null)}/>}
