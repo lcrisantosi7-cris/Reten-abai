@@ -28,9 +28,7 @@ function rebate(obj:string,nombre:string){
 function buildSpeech(etapa:Etapa,g:DatosGeneral,ctx:{nombre:string;plan:string;precio:string;ofertaPlan:string;ofertaPrecio:string;descuento:string;meses:string;gb:string;prueba:boolean;objecion:string;detalle:string}){
  const n=ctx.nombre||''
  const saludo=n?' '+n:''
- const motivo=(g.motivo||'el motivo que me comentas').toLowerCase()
  const sub=g.subMotivo?g.subMotivo.toLowerCase():''
- const plan=ctx.plan||'tu plan actual'
  const precio=ctx.precio?money(ctx.precio):'el importe actual de tu plan'
  const precioOferta=ctx.ofertaPrecio?money(ctx.ofertaPrecio):'el precio de la alternativa'
  const pOferta=ctx.ofertaPlan||'la alternativa disponible'
@@ -106,7 +104,6 @@ export default function Speech({general}:Props){
  async function copy(key:string,value:string){const ok=await copiarAlPortapapeles(value);setCopiado(ok?key:'error');window.setTimeout(()=>setCopiado(''),1800)}
  const sinContexto=!general.intencion
  const motivo=general.motivo||'Motivo aún no seleccionado'
- const esEconomico=general.motivo==='ECONÓMICO'
  const rebaja=Number(descuento)>0&&Number(ofertaPrecio)>0?(Number(ofertaPrecio)*(1-Number(descuento)/100)).toFixed(2):''
  return <div className="animate-fade-up space-y-5">
   <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><div className="mb-2 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700"><Sparkles className="size-3.5"/>COPILOTO DE RETENCIONES</div><h1 className="text-2xl font-semibold tracking-tight text-slate-950">Una mejor conversación, paso a paso.</h1><p className="mt-1 max-w-2xl text-sm text-slate-500">Argumentos adaptados al motivo, submotivo y plan de la llamada. El asesor conduce; el copiloto prepara la siguiente respuesta.</p></div><button type="button" onClick={()=>copy('todo',todo)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"><Copy className="size-4"/>{copiado==='todo'?'Guion copiado':'Copiar flujo completo'}</button></div>
