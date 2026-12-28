@@ -53,8 +53,8 @@ export default function FormGeneral({datos:d,onChange:c}:{datos:DatosGeneral;onC
    <div className="mt-4"><Field label="Otra herramienta (opcional)" value={d.herramientaOtro} onChange={v=>c({herramientaOtro:v})}/></div>
   </Panel>}
   {!noAplicaIntencion&&<Panel titulo="Cierre de la gestión" icono={<ShieldCheck className="size-4"/>}>
-   {d.tokenNoAplica&&baja?<p className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">Resultado: NO APLICA (por validación de token).</p>:<ChoiceGroup label="Resultado de retención" options={bajaPrepago?['No retenido']:OPCIONES_RETENCION.filter(x=>x!=='No aplica')} value={d.retencion} onChange={v=>c({retencion:v as Retencion,resultado:v,nroOrden:v==='No retenido'?'NO APLICA - CLIENTE NO RETENIDO':d.nroOrden,herramientas:v==='No retenido'?[]:d.herramientas})}/>}
-   <div className="mt-4 grid gap-4 sm:grid-cols-2"><Field label="N.º Orden (opcional)" value={d.nroOrden} disabled={d.retencion==='No retenido'||d.tokenNoAplica} placeholder="Si no aplica, se completa automáticamente" onChange={v=>c({nroOrden:v})}/><Field label="Cod. Visor (opcional)" value={d.codVisor} onChange={v=>c({codVisor:v})}/></div>
+   {d.tokenNoAplica&&baja?<p className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">Resultado: NO APLICA (por validación de token).</p>:<ChoiceGroup label="Resultado de retención" options={bajaPrepago?['No retenido']:OPCIONES_RETENCION.filter(x=>x!=='No aplica')} value={d.retencion} onChange={v=>c({retencion:v as Retencion,resultado:v,nroOrden:'',herramientas:v==='No retenido'?[]:d.herramientas})}/>}
+   <div className="mt-4 grid gap-4 sm:grid-cols-2"><Field label="N.º Orden (opcional)" value={d.nroOrden} placeholder="Ingresa solo si tienes número de orden" onChange={v=>c({nroOrden:v})}/><Field label="Cod. Visor (opcional)" value={d.codVisor} onChange={v=>c({codVisor:v})}/></div>
    {d.retencion==='No retenido'&&<p className="mt-2 text-xs text-amber-700">Las herramientas se bloquearon porque el resultado es No retenido.</p>}
   </Panel>}
  </div>
