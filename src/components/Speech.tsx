@@ -1,7 +1,6 @@
 import {useMemo,useState} from 'react'
-import {Check,Copy,MessageCircle,ShieldCheck,Sparkles,Target,Wallet,ChevronDown,Info} from 'lucide-react'
+import {Check,Copy,MessageCircle,ShieldCheck,Sparkles,Target,Wallet,Info} from 'lucide-react'
 import {copiarAlPortapapeles} from '../lib/clipboard'
-import {MOTIVOS_MOVIL} from '../data/motivos'
 import type {DatosGeneral} from '../types'
 
 type Props={general:DatosGeneral}
@@ -15,8 +14,8 @@ const ETAPAS:{id:Etapa;label:string;hint:string}[]=[
 ]
 const OBJECIONES=['Sigue siendo caro','No necesito más gigas','No confío en las promociones','Me voy a otra operadora','Ya decidí darme de baja','Tengo que pensarlo','No quiero permanencia ni compromisos']
 const money=(v:string)=>{const n=Number(v);return v.trim()!==''&&Number.isFinite(n)?'S/'+n.toFixed(2):''}
-const precioEnTexto=(v:string)=>{const m=v.match(/(?:S\/\\s*)?(\\d{1,3}(?:[.,]\\d{1,2})?)/i);return m?Number(m[1].replace(',','.')):NaN}
-function rebate(obj:string,nombre:string,precio:string,precioPromo:string){
+const precioEnTexto=(v:string)=>{const m=v.match(/(?:S\/\s*)?(\d{1,3}(?:[.,]\d{1,2})?)/i);return m?Number(m[1].replace(',','.')):NaN}
+function rebate(obj:string,nombre:string){
  const quien=nombre||'entiendo'
  if(obj==='Sigue siendo caro')return 'Te entiendo, '+quien+'. No quiero insistirte con una opción que se salga de tu presupuesto. Revisemos una alternativa de menor cargo o comparemos el ahorro real de esta propuesta frente a lo que pagas hoy. Si no representa una diferencia que te ayude, buscamos otra opción.'
  if(obj==='No necesito más gigas')return 'Perfectamente, '+quien+'. Entonces no tiene sentido ofrecerte más datos si no los vas a utilizar. Enfoquémonos en lo que sí te aporta valor: pagar menos, mantener tu número o contar con los beneficios que realmente usas.'
@@ -65,7 +64,7 @@ function buildSpeech(etapa:Etapa,g:DatosGeneral,ctx:{nombre:string;plan:string;p
   'OTROS':'¿Qué tendría que cambiar para que conservar la línea todavía tuviera sentido para ti? Quiero identificar qué es prioritario antes de proponerte algo.'
  }
  const diagnosticoBase=diagnostico[g.motivo]||'¿Qué es lo más importante que necesitas resolver hoy?'
- const diagnosticoFinal=sub?'Por lo que me comentas, el punto principal es '+sub+'. '+diagnosticoBase:diagnosticoBase
+ const diagnosticoFinal=(sub?'Por lo que me comentas, el punto principal es '+sub+'. ':'')+diagnosticoBase+(ctx.detalle?' Considero también lo que me indicaste: '+ctx.detalle:'')
  let oferta='Con la información que tenemos, primero voy a validar las alternativas habilitadas para tu línea. Quiero comparar el precio, los beneficios y las condiciones antes de recomendarte un cambio.'
  if(g.motivo==='ECONÓMICO'){
   if(ctx.ofertaPrecio){
@@ -82,7 +81,7 @@ function buildSpeech(etapa:Etapa,g:DatosGeneral,ctx:{nombre:string;plan:string;p
  if(etapa==='apertura')return apertura
  if(etapa==='diagnostico')return diagnosticoFinal
  if(etapa==='oferta')return oferta
- if(etapa==='objeciones')return rebate(ctx.objecion,n,precio,ctx.ofertaPrecio)
+ if(etapa==='objeciones')return rebate(ctx.objecion,n)
  return cierre
 }
 export default function Speech({general}:Props){
@@ -128,7 +127,7 @@ export default function Speech({general}:Props){
    </section>
    <aside className="space-y-4">
     <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"><div className="mb-3 flex items-center gap-2"><Wallet className="size-4 text-emerald-600"/><div><h2 className="text-sm font-semibold text-slate-900">Constructor de oferta</h2><p className="text-xs text-slate-500">Completa solo lo que esté confirmado en tus herramientas.</p></div></div>
-     <div className="space-y-3"><label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Precio actual (S/)</span><input value={precioManual} onChange={e=>setPrecioManual(e.target.value.replace(/[^0-9.]/g,''))} placeholder={precioDetectado||'Ej. 29.90'} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"/></label><label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Plan / campaña que puedes ofrecer</span><input value={ofertaPlan} onChange={e=>setOfertaPlan(e.target.value)} placeholder="Nombre del plan o campaña" className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"/></label><label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Precio regular (S/)</span><input value={ofertaPrecio} onChange={e=>setOfertaPrecio(e.target.value.replace(/[^0-9.]/g,''))} placeholder="Ej. 25.90" className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"/></label><div className="grid grid-cols-2 gap-3"><label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Descuento (%)</span><input value={descuento} onChange={e=>setDescuento(e.target.value.replace(/[^0-9.]/g,''))} placeholder="Ej. 20" className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"/></label><label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Vigencia (meses)</span><input value={meses} onChange={e=>setMeses(e.target.value.replace(/\\D/g,''))} placeholder="6" className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"/></label></div><label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Datos / beneficios (GB)</span><input value={gb} onChange={e=>setGb(e.target.value.replace(/\\D/g,''))} placeholder="Ej. 60" className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"/></label><label className="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600"><input type="checkbox" checked={prueba} onChange={e=>setPrueba(e.target.checked)} className="mt-0.5 size-4 accent-blue-600"/><span>La campaña permite probar por un mes y evaluar después (solo marcar si está confirmado).</span></label></div>
+     <div className="space-y-3"><label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Precio actual (S/)</span><input value={precioManual} onChange={e=>setPrecioManual(e.target.value.replace(/[^0-9.]/g,''))} placeholder={precioDetectado||'Ej. 29.90'} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"/></label><label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Plan / campaña que puedes ofrecer</span><input value={ofertaPlan} onChange={e=>setOfertaPlan(e.target.value)} placeholder="Nombre del plan o campaña" className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"/></label><label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Precio regular (S/)</span><input value={ofertaPrecio} onChange={e=>setOfertaPrecio(e.target.value.replace(/[^0-9.]/g,''))} placeholder="Ej. 25.90" className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"/></label><div className="grid grid-cols-2 gap-3"><label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Descuento (%)</span><input value={descuento} onChange={e=>setDescuento(e.target.value.replace(/[^0-9.]/g,''))} placeholder="Ej. 20" className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"/></label><label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Vigencia (meses)</span><input value={meses} onChange={e=>setMeses(e.target.value.replace(/\D/g,''))} placeholder="6" className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"/></label></div><label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Datos / beneficios (GB)</span><input value={gb} onChange={e=>setGb(e.target.value.replace(/\D/g,''))} placeholder="Ej. 60" className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"/></label><label className="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600"><input type="checkbox" checked={prueba} onChange={e=>setPrueba(e.target.checked)} className="mt-0.5 size-4 accent-blue-600"/><span>La campaña permite probar por un mes y evaluar después (solo marcar si está confirmado).</span></label></div>
      {rebaja&&<div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3"><p className="text-xs font-semibold text-emerald-800">Estimación del precio promocional</p><p className="mt-1 text-2xl font-bold tabular-nums text-emerald-900">S/{rebaja}</p><p className="mt-1 text-xs text-emerald-700">{money(ofertaPrecio)} menos {descuento}% durante {meses||'—'} meses. Confirma impuestos, redondeos y condiciones en el sistema comercial.</p></div>}
      <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><Info className="mt-0.5 size-4 shrink-0"/>El copiloto no consulta campañas reales. Nunca ofrece automáticamente un descuento, precio o beneficio: el asesor debe validar elegibilidad, vigencia y precio posterior.</div>
     </section>
