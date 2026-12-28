@@ -1,12 +1,12 @@
 export type Seccion='tipificaciones'|'links'|'speech'|'historial'
 export type Modalidad='general'
 export const OPCIONES_TRANSFERIDO=['Sí','No'] as const
-export const OPCIONES_INTENCION=['Migración a Prepago','Baja Postpago','No aplica'] as const
-export const OPCIONES_RETENCION=['Retenido','No retenido'] as const
+export const OPCIONES_INTENCION=['Migración a Prepago','Baja Postpago','Baja Prepago','No aplica'] as const
+export const OPCIONES_RETENCION=['Retenido','No retenido','No aplica'] as const
 export type Transferido=(typeof OPCIONES_TRANSFERIDO)[number]|''
 export type Intencion=(typeof OPCIONES_INTENCION)[number]|''
 export type Retencion=(typeof OPCIONES_RETENCION)[number]|''
-export type CategoriaHistorial='Retenido'|'Baja Postpago'|'No aplica'
+export type CategoriaHistorial='Migración a Prepago'|'Baja Prepago'|'Baja Postpago'|'No aplica'
 export type DatosGeneral={
  transferido:Transferido; nombre:string; connId:string; ani:string; nac:string; nroReferencia:string
  intencion:Intencion; motivo:string; subMotivo:string; noAplicaDetalles:string[]; noAplicaObservacion:string; plan:string; ciclo:string; casoId:string
