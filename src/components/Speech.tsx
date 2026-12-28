@@ -30,14 +30,12 @@ function buildSpeech(etapa:Etapa,g:DatosGeneral,ctx:{nombre:string;plan:string;p
  const saludo=n?' '+n:''
  const sub=g.subMotivo?g.subMotivo.toLowerCase():''
  const precio=ctx.precio?money(ctx.precio):'el importe actual de tu plan'
- const precioOferta=ctx.ofertaPrecio?money(ctx.ofertaPrecio):'el precio de la alternativa'
  const pOferta=ctx.ofertaPlan||'la alternativa disponible'
  const descuento=ctx.descuento?ctx.descuento+'%':'el descuento disponible'
  const meses=ctx.meses||'la vigencia informada'
  const gb=ctx.gb?ctx.gb+' GB':'los beneficios incluidos'
  const empatiaEconomico='Te entiendo'+saludo+'. Cuando uno contrata un servicio organiza sus gastos considerando un monto. Si ese importe cambia o deja de acomodarse al presupuesto, es completamente válido que quieras revisarlo. Mi intención es ayudarte a encontrar una opción sostenible, no ofrecerte algo que termine costándote más.'
  const empatiaMala='Antes que nada, quiero ofrecerte una disculpa por la experiencia que has tenido con nuestra atención. Entiendo que comunicarte, explicar lo ocurrido y sentir que no recibes una respuesta clara genera frustración. Gracias por contármelo; voy a tomar en serio lo que me dices y revisar qué alternativa concreta podemos gestionar.'
- const empatiaServicio='Lamento que tu experiencia no haya sido la que esperabas. Entiendo que lo importante no es solo tener una línea, sino sentir que te atienden y que el servicio responde cuando lo necesitas. Quiero revisar tu caso con cuidado y evitar que tengas que empezar de cero.'
  const empatias:Record<string,string>={
   'ECONÓMICO':empatiaEconomico,
   'FACTURACIÓN':'Entiendo tu preocupación'+saludo+'. Cuando el recibo llega con un importe distinto al esperado, lo primero es aclarar de dónde viene la diferencia. Antes de hablar de cambios, revisemos el detalle para darte una explicación concreta.',
