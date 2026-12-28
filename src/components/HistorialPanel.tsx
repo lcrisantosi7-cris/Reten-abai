@@ -15,7 +15,6 @@ function categoriaDe(e:EntradaHistorial):CategoriaHistorial{
  if(i==='Baja Postpago')return 'Baja Postpago'
  return 'No aplica'
 }
-function resultadoDe(e:EntradaHistorial):string{return e.retencion??(e.texto.includes('Resultado: NO APLICA')?'No aplica':e.texto.includes('Resultado: No retenido')?'No retenido':e.texto.includes('Resultado: Retenido')?'Retenido':'')}
 export default function HistorialPanel({entradas,onEliminar,onVaciar}:Props){
  const [busqueda,setBusqueda]=useState('')
  const [filtro,setFiltro]=useState<'todos'|CategoriaHistorial>('todos')
